@@ -27,6 +27,10 @@ declare -Ag MANAGERS=()
 DRY_RUN=false
 VERBOSE=false
 
+# 1 — sudo уже аутентифицирован в текущей сессии (кэш /run/sudo);
+# нужен менеджерам, которые ставят пакеты в фоновой подоболочке без TTY.
+SUDO_CACHED=0
+
 DEPENDENCIES_FILE=""
 
 PREREQ_PACKAGES=(
