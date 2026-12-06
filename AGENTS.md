@@ -49,7 +49,7 @@ To add a shared helper, put it in a new `lib/<name>.sh` with a `__<NAME>_SH` gua
 ## Conventions
 
 - **Language**: script comments, log messages, and UI strings are in Russian (Cyrillic). Preserve this style; do not translate existing messages.
-- **Standard setup.sh pattern**: preamble above → define `DEPENDENCIES_FILE="$SCRIPT_DIR/dependencies.json"` → run `"$PKG_INSTALLER_DIR/dependencies_installer.sh" --file "$DEPENDENCIES_FILE" "$@"` → then optional `<name>.sh config` → then dotfiles via `stow`. Dotfiles use GNU stow: `[ -d config ] && stow -R -v -t ~/.config config`.
+- **Standard setup.sh pattern**: preamble above → define `DEPENDENCIES_FILE="$SCRIPT_DIR/dependencies.json"` → run `"$PKG_INSTALLER_DIR/dependencies_installer.sh" --file "$DEPENDENCIES_FILE" "$@"` → then optional `<name>.sh config` → then dotfiles via `stow`. Dotfiles use GNU stow: `[ -d config ] && stow -R -v -t ~/.config config`. **Exception**: `configs/zsh` deploys from `config.sh` (per user, `stow -R -v -t "$HOME" config`), because its tree has `.zshrc`/`.zprofile` at the top level — target `~/.config` would be wrong there. It only deploys for explicitly passed users.
 - Engine invocation inside a script must use `"$PKG_INSTALLER_DIR/dependencies_installer.sh"` (env-provided) — never an absolute path.
 - Script entrypoints guard with `[[ "${BASH_SOURCE[0]}" == "$0" ]] && main "$@"`.
 - Every script must remain Bash (globals like `declare -Ag MANAGERS`, namerefs are used). Don't convert to sh.

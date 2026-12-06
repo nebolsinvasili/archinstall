@@ -13,6 +13,8 @@
       "grc",
       "ranger",
       "bat",
+      "fd",
+      "tmux",
       "tar",
       "unzip",
       "findutils",

@@ -5,7 +5,7 @@ alias pcs="sudo pacman -S"
 alias pcr="sudo pacman -R"
 alias pcrs="sudo pacman -Rs"
 
-alias ls='exa -lah --color --icons'
+alias ls='eza -lah --color --icons --group-directories-first'
 
 alias r='ranger'
 

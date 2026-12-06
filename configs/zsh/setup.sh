@@ -35,17 +35,20 @@ usage() {
 ${C_CYAN}Установка zsh${C_RESET}
 
 ${C_CYAN}Использование:${C_RESET}
-  $0 [-n] [-v] [-h] [пользователь...]
+  $0 [-n] [-v] [--restart-terminal] [-h] [пользователь...]
 
 ${C_CYAN}Аргументы:${C_RESET}
   пользователь   учётная запись для перевода на zsh
                   (несколько - через пробел или запятую, без аргументов - все)
 
 ${C_CYAN}Примеры:${C_RESET}
-  $0                zsh для всех пользователей
-  $0 tester         zsh только для tester
-  $0 tester,svc     zsh для tester и svc
-  $0 -n             установка пакетов в режиме dry-run
+  $0                     zsh для всех пользователей (dotfiles не раскладываются)
+  $0 tester              zsh и dotfiles только для tester
+  $0 tester,svc          zsh и dotfiles для tester и svc
+  $0 -n tester           dry-run: пакеты и stow без изменений
+  $0 --restart-terminal tester
+                         после успешной установки перезапустить сервер
+                         GNOME Terminal, чтобы новые окна открылись в zsh
 EOF
 }
 
@@ -55,7 +58,9 @@ EOF
 main() {
 
     local -a installer_args=()
+    local -a config_args=()
     local -a users=()
+    local arg
 
     # флаги уходят установщику пакетов, остальное - список пользователей
     while (($#)); do
@@ -65,6 +70,13 @@ main() {
 
                 usage
                 return 0
+                ;;
+
+            --restart-terminal)
+
+                # флаг только для config.sh, установщику пакетов он неизвестен
+                config_args+=("--restart-terminal")
+                shift
                 ;;
 
             -*)
@@ -81,6 +93,13 @@ main() {
         esac
     done
 
+    # dry-run касается и раскладки dotfiles в config.sh
+    for arg in ${installer_args[@]+"${installer_args[@]}"}; do
+        case "$arg" in
+            -n|--dry-run) config_args+=("$arg") ;;
+        esac
+    done
+
     log_info "Install shell..."
 
     if ((${#users[@]})); then
@@ -93,7 +112,9 @@ main() {
         --file "$DEPENDENCIES_FILE" \
         "${installer_args[@]}"
 
-    "$SCRIPT_DIR/config.sh" ${users[@]+"${users[@]}"}
+    "$SCRIPT_DIR/config.sh" \
+        ${config_args[@]+"${config_args[@]}"} \
+        ${users[@]+"${users[@]}"}
 }
 
 # ============================================================
