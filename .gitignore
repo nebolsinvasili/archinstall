@@ -1,0 +1,4 @@
+# Runtime scratch dirs and logs
+log/
+cache/
+*.log
