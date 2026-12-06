@@ -33,7 +33,10 @@ main() {
 
     log_info "Install neovim..."
 
-    sudo pacman -R $(pacman -Qsq vim) --noconfirm
+    if pacman -Qq vim &>/dev/null; then
+        log_info "Удаление конфликтующего пакета vim..."
+        sudo pacman -R --noconfirm vim
+    fi
 
 
     "$PKG_INSTALLER_DIR/dependencies_installer.sh" \
