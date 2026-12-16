@@ -1,23 +1,30 @@
 {
   "install-utils": {
+    "manager": "pacman",
     "packages": ["git", "stow"]
   },
 
   "base": {
+    "manager": "pacman",
     "packages": [
       "gnome-themes-extra",
-      "gtk", "gtk2", "gtk3", "gtk4",
-      "gtk-engine-murrine",
+      "gtk3", "gtk4",
       "sassc"
     ]
   },
-  
+
+  "gtk-legacy": {
+    "manager": "yay",
+    "packages": ["gtk", "gtk2", "gtk-engine-murrine"]
+  },
+
   "fonts": {
     "manager": "yay",
     "packages": [ "nerd-fonts", "noto-fonts-emoji", "ttf-noto-emoji-monochrome" ]
   },
 
   "themes": {
-    "packages": ["fluent-gtk-theme"]
+    "manager": "yay",
+    "packages": ["whitesur-gtk-theme", "whitesur-icon-theme"]
   }
 }
