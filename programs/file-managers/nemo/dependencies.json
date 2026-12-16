@@ -1,0 +1,11 @@
+{
+  "install-utils": {
+    "manager": "pacman",
+    "packages": ["git", "stow"]
+  },
+
+  "base": {
+    "manager": "pacman",
+    "packages": ["nemo"]
+  }
+}

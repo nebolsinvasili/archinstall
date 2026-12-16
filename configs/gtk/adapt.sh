@@ -39,7 +39,7 @@ source "$ROOT_DIR/lib/screen_profile.sh"
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 GTK3_SETTINGS="$CONFIG_HOME/gtk-3.0/settings.ini"
 GTK4_SETTINGS="$CONFIG_HOME/gtk-4.0/settings.ini"
-GTK_FONT_FAMILY="Inter"
+GTK_FONT_FAMILY="JetBrainsMono Nerd Font"
 
 DRY_RUN=false
 

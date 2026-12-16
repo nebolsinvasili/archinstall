@@ -64,6 +64,7 @@ LOG_FILE="$STATE_HOME/umbriel/ui-adapt.log"
 ADAPTERS=(
     "$ROOT_DIR/programs/terminal/foot/adapt.sh"
     "$ROOT_DIR/configs/gtk/adapt.sh"
+    "$ROOT_DIR/programs/file-managers/nemo/adapt.sh"
     "$ROOT_DIR/programs/dev/vscode/adapt.sh"
     "$ROOT_DIR/programs/office/obsidian/adapt.sh"
     "$ROOT_DIR/programs/browsers/helium/adapt.sh"
