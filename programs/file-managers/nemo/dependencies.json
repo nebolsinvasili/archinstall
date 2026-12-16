@@ -6,6 +6,6 @@
 
   "base": {
     "manager": "pacman",
-    "packages": ["nemo"]
+    "packages": ["nemo", "cinnamon-translations"]
   }
 }
