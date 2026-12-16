@@ -13,15 +13,17 @@
 # Скрипт читает геометрию выходов у запущенного Umbriel и раскладывает поправки
 # только для тех экранов, которым они нужны:
 #
-#   ~/.config/noctalia/90-adaptive.toml      — толщина, масштаб и отступы бара
 #   ~/.config/umbriel/generated/tuning.toml  — размеры плавающих панелей Noctalia
 #
-# Второй файл подключён в config.toml через [include.optional], первый Noctalia
-# читает как обычный *.toml из каталога конфигурации. Оба файла подхватываются
-# без перезапуска сессии.
+# Файл подключён в config.toml через [include.optional] и подхватывается без
+# перезапуска сессии. Масштаб и шрифт Noctalia настраивает отдельный адаптер
+# configs/WMs/umbriel/noctalia-adapt.sh: он генерирует
+# ~/.config/noctalia/zz-adaptive.toml ([accessibility], [shell] и бар по
+# мониторам) и вызывается из общего списка адаптеров ниже.
 #
-# Заодно пересчитываются адаптеры приложений (foot, GTK, VS Code, Obsidian,
-# Helium): их скрипты adapt.sh лежат рядом с приложениями в репозитории.
+# Заодно пересчитываются адаптеры приложений (Noctalia, foot, GTK, Nemo,
+# VS Code, Obsidian, Helium): их скрипты лежат рядом с приложениями в
+# репозитории.
 #
 # Использование:
 #   ui-adapt.sh             пересчитать файлы (setup.sh, старт сессии)
@@ -55,13 +57,15 @@ source "$ROOT_DIR/lib/screen_profile.sh"
 
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
-NOCTALIA_OVERRIDES="$CONFIG_HOME/noctalia/90-adaptive.toml"
+LEGACY_NOCTALIA_OVERRIDES="$CONFIG_HOME/noctalia/90-adaptive.toml"
 UMBRIEL_OVERRIDES="$CONFIG_HOME/umbriel/generated/tuning.toml"
 LOG_FILE="$STATE_HOME/umbriel/ui-adapt.log"
 
-# Адаптеры приложений, которые пересчитываются при смене экранов. Файлы
-# лежат рядом с приложениями в репозитории; отсутствующие пропускаются.
+# Адаптеры, которые пересчитываются при смене экранов. Файлы лежат рядом с
+# приложением в репозитории; отсутствующие пропускаются. Noctalia идёт первой:
+# она задаёт масштаб, текст и шрифт шелла.
 ADAPTERS=(
+    "$ROOT_DIR/configs/WMs/umbriel/noctalia-adapt.sh"
     "$ROOT_DIR/programs/terminal/foot/adapt.sh"
     "$ROOT_DIR/configs/gtk/adapt.sh"
     "$ROOT_DIR/programs/file-managers/nemo/adapt.sh"
@@ -69,17 +73,6 @@ ADAPTERS=(
     "$ROOT_DIR/programs/office/obsidian/adapt.sh"
     "$ROOT_DIR/programs/browsers/helium/adapt.sh"
 )
-
-# Опорная ширина бара: столько логических пикселей бар занимает на широком
-# экране. Отступы по краям считаются от неё, но не уже 60% ширины экрана.
-BAR_REFERENCE_WIDTH=1100
-BAR_MIN_SCREEN_SHARE=0.6
-
-# Базовые значения из config/noctalia/config.toml. Совпадающий с ними выход
-# не попадает в сгенерированный файл — базовая конфигурация остаётся как есть.
-BAR_BASE_THICKNESS=26
-BAR_BASE_SCALE=1.00
-BAR_BASE_MARGIN=34
 
 # Плавающие панели Noctalia: app_id и базовый размер из panels.toml. Если на
 # экране панель не помещается, для этого выхода пишется правило с меньшим
@@ -125,30 +118,6 @@ parse_args() {
 }
 
 # ============================================================
-# Профили
-# ============================================================
-# Ширина в логических пикселях задаёт профиль (см. lib/screen_profile.sh):
-#   wide    (>= 2560) — базовые значения, поправки не нужны;
-#   regular (1600..2559) — чуть плотнее, чтобы бар не расползался;
-#   compact (< 1600) — тоньше бар и меньше масштаб содержимого.
-# Толщина и масштаб бара берутся из профиля библиотеки.
-
-# Процент отступа от краёв: бар держится около BAR_REFERENCE_WIDTH, но не уже
-# BAR_MIN_SCREEN_SHARE ширины экрана. Для 3440 px выходит те же 34%, что и в
-# базовой конфигурации, для 1366 px — 20%.
-margin_percent() {
-    local width="$1"
-    awk -v w="$width" -v ref="$BAR_REFERENCE_WIDTH" -v share="$BAR_MIN_SCREEN_SHARE" 'BEGIN {
-        content = w * share
-        if (content > ref) content = ref
-        pct = int((1 - content / w) * 50 + 0.5)
-        if (pct < 2) pct = 2
-        if (pct > 49) pct = 49
-        print pct
-    }'
-}
-
-# ============================================================
 # Обнаружение выходов
 # ============================================================
 outputs_json=""
@@ -167,21 +136,6 @@ collect_outputs() {
 # ============================================================
 # Генерация фрагментов
 # ============================================================
-# Блок бара для одного выхода. Возвращает 1, если править нечего.
-noctalia_block() {
-    local name="$1" margin="$2" thickness="$3" scale="$4"
-    local -a lines=()
-
-    (( thickness != BAR_BASE_THICKNESS )) && lines+=("thickness   = $thickness")
-    [[ "$scale" != "$BAR_BASE_SCALE" ]] && lines+=("scale       = $scale")
-    (( margin != BAR_BASE_MARGIN )) && lines+=("margin_ends = \"${margin}%\"")
-
-    (( ${#lines[@]} )) || return 1
-
-    printf '\n[bar.main.monitor."%s"]\n' "$name"
-    printf '%s\n' "${lines[@]}"
-}
-
 # Правила размеров плавающих панелей для одного выхода. Возвращает 1, если все
 # панели помещаются и переопределять нечего.
 umbriel_panels() {
@@ -227,9 +181,18 @@ install_if_changed() {
     return 0
 }
 
-reload_noctalia() {
-    command -v noctalia >/dev/null 2>&1 || return 0
-    noctalia msg config-reload >/dev/null 2>&1 || true
+# Раньше ui-adapt.sh сам писал ~/.config/noctalia/90-adaptive.toml. Теперь это
+# делает noctalia-adapt.sh в zz-adaptive.toml, а старый файл перекрывал бы
+# новые ключи (90 < zz). Удаляем только наш сгенерированный файл — чужой файл
+# с таким именем не трогаем.
+remove_legacy_noctalia_overrides() {
+    [[ -f "$LEGACY_NOCTALIA_OVERRIDES" ]] || return 0
+
+    grep -q 'Сгенерировано ~/.config/umbriel/scripts/ui-adapt.sh' "$LEGACY_NOCTALIA_OVERRIDES" 2>/dev/null \
+        || return 0
+
+    rm -f "$LEGACY_NOCTALIA_OVERRIDES" \
+        && log "Удалён устаревший $LEGACY_NOCTALIA_OVERRIDES (теперь zz-adaptive.toml)."
 }
 
 validate_configs() {
@@ -262,8 +225,8 @@ apply_app_adapters() {
 # Основной проход
 # ============================================================
 apply_adaptation() {
-    local rows name w h usable_w usable_h margin
-    local tmp_noctalia tmp_umbriel noctalia_changed=false umbriel_changed=false
+    local rows name w h usable_w usable_h scale phys_w_mm phys_h_mm
+    local tmp_umbriel umbriel_changed=false
 
     command -v jq >/dev/null 2>&1 || { fail "нужен jq"; return 1; }
 
@@ -288,14 +251,7 @@ apply_adaptation() {
            (.physical_size.height_mm // 0)]
         | @tsv' <<<"$outputs_json")" || { fail "не удалось разобрать umbriel outputs --json"; return 1; }
 
-    tmp_noctalia="$(mktemp)"
     tmp_umbriel="$(mktemp)"
-
-    cat >"$tmp_noctalia" <<EOF
-# Сгенерировано ~/.config/umbriel/scripts/ui-adapt.sh — не редактировать вручную.
-# Поправки к base-конфигурации под разрешение конкретных мониторов.
-# Пересчитать: ui-adapt.sh (старт сессии) или ui-adapt.sh --watch.
-EOF
 
     cat >"$tmp_umbriel" <<EOF
 # Сгенерировано ~/.config/umbriel/scripts/ui-adapt.sh — не редактировать вручную.
@@ -307,57 +263,32 @@ EOF
         [[ -n "$name" ]] || continue
 
         screen_profile_apply "$w" "$h" "$scale" "$phys_w_mm" "$phys_h_mm"
-        margin="$(margin_percent "$w")"
-
-        if noctalia_block "$name" "$margin" "$SCREEN_BAR_THICKNESS" "$SCREEN_BAR_SCALE" >>"$tmp_noctalia"; then
-            log "$name: ${w}x${h}, профиль $SCREEN_PROFILE, бар $SCREEN_BAR_THICKNESS px / $SCREEN_BAR_SCALE / отступы ${margin}%"
-        else
-            log "$name: ${w}x${h}, профиль $SCREEN_PROFILE, базовые значения"
-        fi
 
         umbriel_panels "$name" "$usable_w" "$usable_h" >>"$tmp_umbriel" || true
     done <<<"$rows"
 
     if [[ "$MODE" == dry-run ]]; then
         log ""
-        log "== $NOCTALIA_OVERRIDES =="
-        cat "$tmp_noctalia"
-        log ""
         log "== $UMBRIEL_OVERRIDES =="
         cat "$tmp_umbriel"
-        rm -f "$tmp_noctalia" "$tmp_umbriel"
+        rm -f "$tmp_umbriel"
         log ""
-        log "== адаптеры приложений =="
+        log "== адаптеры =="
         apply_app_adapters
         return 0
-    fi
-
-    # Файл бара Noctalia проверяем до установки: битый файл ломает весь конфиг.
-    noctalia_ok=true
-    if command -v noctalia >/dev/null 2>&1 \
-        && ! noctalia config validate "$tmp_noctalia" >/dev/null 2>&1; then
-        fail "сгенерированный файл бара не прошёл проверку, оставляю предыдущий."
-        noctalia_ok=false
-        rm -f "$tmp_noctalia"
-    elif install_if_changed "$tmp_noctalia" "$NOCTALIA_OVERRIDES"; then
-        noctalia_changed=true
     fi
 
     if install_if_changed "$tmp_umbriel" "$UMBRIEL_OVERRIDES"; then
         umbriel_changed=true
     fi
 
-    if [[ "$noctalia_changed" == true ]]; then
-        log "Обновлён $NOCTALIA_OVERRIDES"
-    fi
     if [[ "$umbriel_changed" == true ]]; then
         log "Обновлён $UMBRIEL_OVERRIDES"
-    fi
-    if [[ "$noctalia_ok" == true && "$noctalia_changed" == false && "$umbriel_changed" == false ]]; then
-        log "Поправки под текущие экраны не изменились."
+    else
+        log "Поправки плавающих панелей под текущие экраны не изменились."
     fi
 
-    [[ "$noctalia_changed" == true ]] && reload_noctalia
+    remove_legacy_noctalia_overrides
     validate_configs
     apply_app_adapters
     return 0

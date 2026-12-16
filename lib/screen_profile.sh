@@ -318,3 +318,15 @@ screen_obsidian_font_size() {
             print n
         }'
 }
+
+# Масштаб поверхностей Noctalia (лаунчер, центр управления, буфер, настройки)
+# — accessibility.ui_scale. Бар масштабируется отдельно (bar.scale).
+screen_noctalia_ui_scale() {
+    awk -v x="$SCREEN_UI_SCALE" 'BEGIN { printf "%.2f\n", x }'
+}
+
+# Множитель размера текста всего шелла Noctalia (accessibility.font_scale).
+# Считается от плотности матрицы: на плотных экранах текст чуть крупнее.
+screen_noctalia_font_scale() {
+    awk -v x="$SCREEN_PPI_FACTOR" 'BEGIN { printf "%.2f\n", x }'
+}

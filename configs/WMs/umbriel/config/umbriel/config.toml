@@ -31,7 +31,8 @@ files = ["generated/tuning.toml"]
 #
 [general]
 # Первым стартует шелл, последним — ui-adapt.sh: он подгоняет бар и плавающие
-# панели под разрешение подключённых экранов и продолжает следить за выходами.
+# панели под разрешение подключённых экранов (через noctalia-adapt.sh) и
+# продолжает следить за выходами.
 autostart = ["noctalia", "/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1", "$HOME/.config/umbriel/scripts/ui-adapt.sh --watch"]
 # xwayland = false
 # Sharp X11 apps and games on scaled outputs; they see physical resolutions.

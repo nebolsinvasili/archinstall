@@ -109,17 +109,29 @@ restart_audio() {
 # ============================================================
 # Адаптация интерфейса под разрешение экранов
 # ============================================================
-# Генерирует ~/.config/noctalia/90-adaptive.toml (толщина, масштаб и отступы
-# бара) и ~/.config/umbriel/generated/tuning.toml (размеры плавающих панелей
-# Noctalia) под подключённые сейчас мониторы. При входе в сессию и при
-# подключении экранов скрипт запускает Umbriel через general.autostart.
+# noctalia-adapt.sh генерирует ~/.config/noctalia/zz-adaptive.toml (масштаб
+# интерфейса, размер и семейство шрифта, поправки бара по мониторам), а
+# ui-adapt.sh — ~/.config/umbriel/generated/tuning.toml (размеры плавающих
+# панелей Noctalia). При входе в сессию и при подключении экранов ui-adapt.sh
+# запускает Umbriel через general.autostart и вызывает адаптеры повторно.
 #
 # Если Umbriel не запущен (установка из TTY), поправки не пишутся — базовые
 # значения из конфигурации остаются рабочими, а адаптация выполнится при входе.
 adapt_ui() {
 
     local dry_run="$1"
+    local noctalia_script="$SCRIPT_DIR/noctalia-adapt.sh"
     local script="$SCRIPT_DIR/config/umbriel/scripts/ui-adapt.sh"
+
+    if [[ -x "$noctalia_script" ]]; then
+        if [[ "$dry_run" == true ]]; then
+            "$noctalia_script" --dry-run || log_warn "Не удалось определить разрешение экранов."
+        else
+            "$noctalia_script" || log_warn "Не удалось определить разрешение экранов."
+        fi
+    else
+        log_warn "Не найден $noctalia_script — адаптация Noctalia пропущена."
+    fi
 
     if [[ ! -x "$script" ]]; then
         log_warn "Не найден $script — адаптация интерфейса пропущена."
