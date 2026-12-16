@@ -27,16 +27,42 @@ source "$ROOT_DIR/lib/init.sh"
 DEPENDENCIES_FILE="$SCRIPT_DIR/dependencies.json"
 
 # ============================================================
+# Раскладка конфигурации
+# ============================================================
+deploy_config() {
+    if [[ -d "$SCRIPT_DIR/config" ]]; then
+        stow -R -v -d "$SCRIPT_DIR" -t "$HOME/.config" config
+    fi
+}
+
+# ============================================================
+# Адаптация интерфейса GTK под разрешение экрана
+# ============================================================
+adapt_ui() {
+    local dry_run="$1"
+
+    if [[ "$dry_run" == true ]]; then
+        "$SCRIPT_DIR/adapt.sh" --dry-run || log_warn "Не удалось определить разрешение экрана."
+    else
+        "$SCRIPT_DIR/adapt.sh" || log_warn "Не удалось определить разрешение экрана."
+    fi
+}
+
+# ============================================================
 # Main
 # ============================================================
 main() {
+    local dry_run=false
+
+    screen_args_have_dry_run "$@" && dry_run=true
 
     log_info "Install gtk..."
 
     "$PKG_INSTALLER_DIR/dependencies_installer.sh" \
         --file "$DEPENDENCIES_FILE" \
-        "$@"\
-        && [ -d config ] && stow -R -v -t ~/.config config
+        "$@" \
+        && deploy_config \
+        && adapt_ui "$dry_run"
 }
 
 # ============================================================

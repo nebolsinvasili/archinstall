@@ -1,0 +1,16 @@
+{
+  "install-utils": {
+    "manager": "pacman",
+    "packages": ["git", "stow"]
+  },
+
+  "base": {
+    "manager": "pacman",
+    "packages": ["foot"]
+  },
+
+  "fonts": {
+    "manager": "pacman",
+    "packages": ["ttf-jetbrains-mono-nerd"]
+  }
+}

@@ -1,0 +1,165 @@
+# ==============================================================================
+# Noctalia: бар в стиле Waybar-конфига Umbriel
+#
+# Низкий полупрозрачный бар по центру снизу, капсулы #1C1C1C, зелёный акцент
+# #2BE491. Слева: CPU, RAM, сеть, терминал, файлы. Центр: воркспейсы.
+# Справа: трей, громкость+микрофон одной капсулой, раскладка, часы, питание.
+#
+# Значения ниже — базовые, для широкого экрана (3440x1440). Для узких экранов
+# ui-adapt.sh генерирует поправки в ~/.config/noctalia/90-adaptive.toml
+# (толщина, масштаб, отступы) — правьте базу, а не сгенерированный файл.
+#
+# Проверить: noctalia config validate ~/.config/noctalia/config.toml
+# ==============================================================================
+
+[bar]
+order = ["main"]
+
+[bar.main]
+position             = "bottom"
+thickness            = 26
+margin_ends          = "34%"     # ~1100 px по центру на экране 3440 px
+margin_edge          = 2         # отступ от нижнего края
+padding              = 8
+widget_spacing       = 6
+reserve_space        = true
+layer                = "top"
+background_opacity   = 0.0       # сам бар прозрачный, фон дают капсулы
+compositor_blur      = true
+border_width         = 0.0
+shadow               = false
+radius               = 0
+concave_edge_corners = false
+show_tooltip         = false     # в Waybar почти везде tooltip: false
+capsule              = true
+capsule_fill         = "#1C1C1C"
+capsule_foreground   = "#E6E6E6"
+capsule_radius       = 12.0
+capsule_padding      = 8.0
+capsule_opacity      = 1.0
+font_family          = "JetBrainsMono Nerd Font"
+font_weight          = 700
+font_scale           = 0.9
+
+start  = ["cpu", "ram", "network", "group:launchers"]
+center = ["workspaces"]
+end    = ["tray", "group:audio", "keyboard_layout", "clock", "session"]
+
+# Терминал и файловый менеджер — одна капсула, как склеенные модули в Waybar
+[[bar.main.capsule_group]]
+id             = "launchers"
+members        = ["term", "fm"]
+fill           = "#1C1C1C"
+foreground     = "#E6E6E6"
+padding        = 6.0
+radius         = 12.0
+opacity        = 1.0
+widget_spacing = 10
+
+# Громкость и микрофон — одна капсула
+[[bar.main.capsule_group]]
+id             = "audio"
+members        = ["volume", "mic"]
+fill           = "#1C1C1C"
+foreground     = "#E6E6E6"
+padding        = 6.0
+radius         = 12.0
+opacity        = 1.0
+widget_spacing = 10
+
+# ==============================================================================
+# Слева: CPU / RAM / сеть
+# ==============================================================================
+
+[widget.cpu]
+type          = "sysmon"
+stat          = "cpu_usage"
+visualization = "none"
+label_min_width = 26
+
+[widget.ram]
+type          = "sysmon"
+stat          = "ram_pct"
+visualization = "none"
+label_min_width = 26
+
+[widget.network]
+show_label = false
+vpn_status = "replace"
+
+# ==============================================================================
+# Кнопки-запускалки
+# ==============================================================================
+
+[widget.term]
+type    = "custom_button"
+glyph   = "terminal"
+tooltip = "Терминал"
+
+[widget.term.actions]
+left = "exec foot"
+
+[widget.fm]
+type    = "custom_button"
+glyph   = "folder"
+tooltip = "Файлы"
+
+[widget.fm.actions]
+left = "exec nemo"
+
+# ==============================================================================
+# Центр: воркспейсы
+# ==============================================================================
+
+[widget.workspaces]
+style                 = "regular"
+show_labels           = true
+label_source          = "id"
+focused_color         = "#2BE491"
+occupied_color        = "#CCCCCC"
+empty_color           = "#363749"
+urgent_color          = "#F66151"
+change_color_on_hover = true
+active_pill_size      = 1.8
+inactive_pill_size    = 1.0
+pill_scale            = 1.0
+
+# ==============================================================================
+# Справа: трей, звук, раскладка, часы, питание
+# ==============================================================================
+
+[widget.tray]
+match_adjacent_spacing = true
+
+[widget.volume]
+type       = "volume"
+device     = "output"
+show_label = true
+mute_color = "#F66151"
+
+[widget.mic]
+type       = "volume"
+device     = "input"
+show_label = true
+mute_color = "#F66151"
+
+[widget.keyboard_layout]
+show_glyph = false
+show_label = true
+display    = "short"
+color      = "#2BE491"
+
+[widget.clock]
+format         = "{:%H:%M}"
+tooltip_format = "{:%A, %B %d, %Y}"
+
+[widget.session]
+glyph = "power"
+
+# ==============================================================================
+# Раскладка: короткие подписи вместо полных названий
+# ==============================================================================
+
+[shell.keyboard_layout.custom_labels]
+"English (US)" = "EN"
+"Russian"      = "RU"

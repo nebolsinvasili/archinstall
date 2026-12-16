@@ -1,0 +1,29 @@
+# ==============================================================================
+# Плавающие панели Noctalia
+#
+# Базовые размеры рассчитаны на широкий экран (3440x1440): панель настроек
+# 1020x900 и окна выбора источника трансляции/шпаргалки по горячим клавишам.
+#
+# На узких экранах такие панели выше самого экрана, поэтому ui-adapt.sh пишет
+# для конкретного монитора правило с размером не больше полезной площади в
+# generated/tuning.toml. Подключение файла — в config.toml ([include] и
+# [include.optional]): сгенерированные правила применяются после этих.
+# ==============================================================================
+
+# Настройки Noctalia / центр управления.
+[[window_rule]]
+match.app_id = "^dev.noctalia.Noctalia$"
+default_floating = true
+default_floating_size_px = { width = 1020, height = 900 }
+
+# Выбор источника при трансляции экрана.
+[[window_rule]]
+match.app_id = "^dev.noctalia.UmbrielSharePicker$"
+default_floating = true
+default_floating_size_px = { width = 800, height = 600 }
+
+# Шпаргалка с горячими клавишами.
+[[window_rule]]
+match.app_id = "^dev.noctalia.UmbrielShortcuts$"
+default_floating = true
+default_floating_size_px = { width = 940, height = 640 }

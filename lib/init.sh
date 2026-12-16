@@ -44,3 +44,4 @@ source "$LIB_DIR/icons.sh"
 source "$LIB_DIR/logging.sh" && log_init
 source "$LIB_DIR/utils.sh"
 source "$LIB_DIR/path_helpers.sh"
+source "$LIB_DIR/screen_profile.sh"

@@ -86,9 +86,26 @@ deploy_config() {
 }
 
 # ============================================================
+# Адаптация интерфейса Obsidian под разрешение экрана
+# ============================================================
+adapt_ui() {
+    local dry_run="$1"
+
+    if [[ "$dry_run" == true ]]; then
+        "$SCRIPT_DIR/adapt.sh" --dry-run || log_warn "Не удалось определить разрешение экрана."
+    else
+        "$SCRIPT_DIR/adapt.sh" || log_warn "Не удалось определить разрешение экрана."
+    fi
+}
+
+# ============================================================
 # Main
 # ============================================================
 main() {
+    local dry_run=false
+
+    screen_args_have_dry_run "$@" && dry_run=true
+
     log_info "Установка Obsidian и компонентов..."
 
     "$PKG_INSTALLER_DIR/dependencies_installer.sh" \
@@ -96,7 +113,8 @@ main() {
         "$@" \
         && clone_vault \
         && deploy_config \
-        && ./config.sh
+        && ./config.sh \
+        && adapt_ui "$dry_run"
 }
 
 # ============================================================

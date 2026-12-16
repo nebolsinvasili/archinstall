@@ -1,0 +1,56 @@
+{
+  "install-utils": {
+    "manager": "pacman",
+    "packages": ["git", "stow"]
+  },
+
+  "compositor": {
+    "manager": "pacman",
+    "packages": ["umbriel"]
+  },
+
+  "shell": {
+    "manager": "pacman",
+    "packages": ["noctalia"]
+  },
+
+  "portal": {
+    "manager": "pacman",
+    "packages": [
+      "xdg-desktop-portal",
+      "xdg-desktop-portal-umbriel",
+      "xdg-desktop-portal-gtk",
+      "slurp"
+    ]
+  },
+
+  "session": {
+    "manager": "pacman",
+    "packages": [
+      "polkit-gnome",
+      "network-manager-applet"
+    ]
+  },
+
+  "audio": {
+    "manager": "pacman",
+    "packages": [
+      "pipewire-audio",
+      "pipewire-alsa",
+      "pipewire-pulse",
+      "wireplumber",
+      "alsa-utils",
+      "pavucontrol"
+    ]
+  },
+
+  "files": {
+    "manager": "pacman",
+    "packages": ["nemo"]
+  },
+
+  "fonts": {
+    "manager": "pacman",
+    "packages": ["noto-fonts", "ttf-jetbrains-mono-nerd"]
+  }
+}
