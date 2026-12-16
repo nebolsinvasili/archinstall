@@ -146,6 +146,58 @@ adapt_ui() {
 }
 
 # ============================================================
+# Приложения по умолчанию: изображения и видео
+# ============================================================
+# imv и mpv назначаются обработчиками для своих MIME-типов, если их
+# desktop-файлы установлены. Существующие ассоциации в mimeapps.list
+# сохраняются — xdg-mime меняет только перечисленные типы.
+configure_default_apps() {
+
+    local dry_run="$1"
+    local imv_types=(
+        image/png image/jpeg image/gif image/webp image/bmp image/tiff
+        image/svg+xml image/heif image/jxl image/qoi
+    )
+    local mpv_types=(
+        video/mp4 video/x-matroska video/webm video/x-msvideo video/mpeg
+        video/quicktime video/x-flv video/ogg video/3gpp
+    )
+
+    if ! command_exists xdg-mime; then
+        log_warn "xdg-mime не найден — приложения по умолчанию не назначены."
+        return 0
+    fi
+
+    local app mime
+
+    if [[ -f /usr/share/applications/imv.desktop ]]; then
+        for mime in "${imv_types[@]}"; do
+            if [[ "$dry_run" == true ]]; then
+                log_info "[DRY-RUN] xdg-mime default imv.desktop $mime"
+            else
+                xdg-mime default imv.desktop "$mime" \
+                    || log_warn "Не удалось назначить imv для $mime."
+            fi
+        done
+    else
+        log_warn "imv не установлен — изображения откроются прежним приложением."
+    fi
+
+    if [[ -f /usr/share/applications/mpv.desktop ]]; then
+        for mime in "${mpv_types[@]}"; do
+            if [[ "$dry_run" == true ]]; then
+                log_info "[DRY-RUN] xdg-mime default mpv.desktop $mime"
+            else
+                xdg-mime default mpv.desktop "$mime" \
+                    || log_warn "Не удалось назначить mpv для $mime."
+            fi
+        done
+    else
+        log_warn "mpv не установлен — видео откроются прежним приложением."
+    fi
+}
+
+# ============================================================
 # Main
 # ============================================================
 main() {
@@ -165,6 +217,7 @@ main() {
         "$@" \
         && deploy_config \
         && adapt_ui "$dry_run" \
+        && configure_default_apps "$dry_run" \
         || return $?
 
     if [[ "$dry_run" == true ]]; then

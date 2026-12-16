@@ -223,6 +223,12 @@ numlock_toggle = true
 # Applications and session
 "Mod+Return" = { action = "spawn foot", repeat = false }
 "Mod" = "spawn noctalia msg panel-toggle launcher"
+
+# Скриншоты — встроенные средства Noctalia (без grim/slurp/satty).
+# Print — область, Shift+Print — весь экран, Alt+Print — активное окно.
+"Print" = { action = "spawn noctalia msg screenshot-region", repeat = false }
+"Shift+Print" = { action = "spawn noctalia msg screenshot-fullscreen", repeat = false }
+"Alt+Print" = { action = "spawn noctalia msg screenshot-window", repeat = false }
 "Mod+Q" = { action = "window-close", repeat = false }
 "Mod+Escape" = "session-quit"
 "Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }

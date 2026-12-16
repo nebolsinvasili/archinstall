@@ -46,5 +46,10 @@
   "fonts": {
     "manager": "pacman",
     "packages": ["noto-fonts", "ttf-jetbrains-mono-nerd"]
+  },
+
+  "apps": {
+    "manager": "pacman",
+    "packages": ["mpv", "imv", "wl-clipboard"]
   }
 }
