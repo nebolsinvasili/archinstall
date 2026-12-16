@@ -7,5 +7,10 @@
   "base": {
     "manager": "pacman",
     "packages": ["nemo", "cinnamon-translations"]
+  },
+
+  "archives": {
+    "manager": "pacman",
+    "packages": ["xarchiver", "7zip", "unrar"]
   }
 }
