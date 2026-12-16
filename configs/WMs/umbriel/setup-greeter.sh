@@ -52,6 +52,9 @@ PROTECTED_PACKAGES=(polkit-gnome upower accountsservice)
 USER_XFCE_PATHS=(
     "$REAL_HOME/.config/xfce4"
     "$REAL_HOME/.config/Thunar"
+    "$REAL_HOME/.config/Mousepad"
+    "$REAL_HOME/.config/ristretto"
+    "$REAL_HOME/.local/share/ristretto"
     "$REAL_HOME/.cache/sessions"
 )
 
