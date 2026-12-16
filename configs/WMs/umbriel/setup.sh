@@ -198,6 +198,36 @@ configure_default_apps() {
 }
 
 # ============================================================
+# Вход в систему: greetd + noctalia-greeter
+# ============================================================
+# setup-greeter.sh удаляет XFCE/LightDM, ставит конфиг greetd и включает
+# greetd вместо LightDM. Требует root; при запуске без sudo только
+# подсказывает команду, чтобы не запрашивать пароль из неинтерактивного
+# контекста.
+configure_greeter() {
+
+    local dry_run="$1"
+    local script="$SCRIPT_DIR/setup-greeter.sh"
+
+    if [[ ! -x "$script" ]]; then
+        log_warn "Не найден $script — настройка greetd пропущена."
+        return 0
+    fi
+
+    if [[ "$dry_run" == true ]]; then
+        log_info "[DRY-RUN] sudo $script"
+        return 0
+    fi
+
+    if [[ "$(id -u)" -ne 0 ]]; then
+        log_warn "Для настройки greetd и удаления XFCE нужны права root: sudo $script"
+        return 0
+    fi
+
+    "$script"
+}
+
+# ============================================================
 # Main
 # ============================================================
 main() {
@@ -218,6 +248,7 @@ main() {
         && deploy_config \
         && adapt_ui "$dry_run" \
         && configure_default_apps "$dry_run" \
+        && configure_greeter "$dry_run" \
         || return $?
 
     if [[ "$dry_run" == true ]]; then

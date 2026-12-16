@@ -1,0 +1,13 @@
+# ============================================================================
+# /etc/greetd/config.toml
+# ============================================================================
+# Вход в систему через greetd и noctalia-greeter (Wayland).
+# Устанавливается configs/WMs/umbriel/setup-greeter.sh.
+# ============================================================================
+
+[terminal]
+vt = 1
+
+[default_session]
+command = "/usr/bin/noctalia-greeter-session"
+user = "greeter"

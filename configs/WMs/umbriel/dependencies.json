@@ -27,7 +27,9 @@
   "session": {
     "manager": "pacman",
     "packages": [
-      "polkit-gnome"
+      "polkit-gnome",
+      "greetd",
+      "noctalia-greeter"
     ]
   },
 
