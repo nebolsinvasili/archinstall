@@ -90,6 +90,8 @@ return {
 			["<CR>"] = { "accept", "fallback" },
 			["<Tab>"] = { "snippet_forward", "fallback" },
 			["<S-Tab>"] = { "snippet_backward", "fallback" },
+			-- Manual documentation toggle (signature help is disabled by default).
+			["<C-k>"] = { "show_documentation", "hide_documentation", "fallback" },
 		},
 	},
 
