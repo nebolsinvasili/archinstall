@@ -69,6 +69,10 @@ return {
 			},
 		})
 
+		-- System-provided servers are not tracked by Mason, so enable them
+		-- explicitly (Mason-managed servers are enabled automatically).
+		vim.lsp.enable({ "jdtls", "clangd" })
+
 		vim.api.nvim_create_autocmd("LspAttach", {
 			callback = function(event)
 				local map = vim.keymap.set

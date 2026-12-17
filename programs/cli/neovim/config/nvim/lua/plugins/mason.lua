@@ -40,13 +40,13 @@ return {
 		})
 
 		-- Language servers installed automatically.
+		-- jdtls and clangd are provided by system packages (AUR `jdtls`, `clang`),
+		-- so they are enabled explicitly in lua/plugins/lspconfig.lua.
 		mason_lspconfig.setup({
 			ensure_installed = {
 				"lua_ls",
 				"pyright",
 				"gopls",
-				"clangd",
-				"jdtls",
 				"rust_analyzer",
 			},
 			-- automatic_enable (default true) starts installed servers via
