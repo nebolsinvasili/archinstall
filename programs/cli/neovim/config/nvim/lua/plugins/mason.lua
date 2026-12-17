@@ -1,12 +1,12 @@
 -- ==========================================================================
--- 2. MASON (Tool Installer)
+-- MASON (Tool Installer)
 -- ==========================================================================
 return {
 	"williamboman/mason.nvim",
 	cmd = "Mason",
 	dependencies = {
-		"williamboman/mason-lspconfig.nvim", -- Bridge between Mason & LSPConfig
-		"WhoIsSethDaniel/mason-tool-installer.nvim", -- Auto-installer for Linters/Formatters
+		"williamboman/mason-lspconfig.nvim",
+		"WhoIsSethDaniel/mason-tool-installer.nvim",
 	},
 
 	config = function()
@@ -14,8 +14,6 @@ return {
 		local mason_lspconfig = require("mason-lspconfig")
 		local mason_tool_installer = require("mason-tool-installer")
 
-		-- 1. Setup Mason UI
-		-- ----------------------------------------------------------------------
 		mason.setup({
 			ui = {
 				icons = {
@@ -26,30 +24,26 @@ return {
 			},
 		})
 
-		-- 2. Setup Tool Installer (Formatters & Linters)
-		-- ----------------------------------------------------------------------
+		-- Formatters and linters installed automatically.
 		mason_tool_installer.setup({
 			ensure_installed = {
-				"prettier", -- JS/TS/HTML/CSS Formatter
-				"stylua", -- Lua Formatter
-				"black", -- Python Formatter
-				"isort", -- Python Import Sorter
-				"flake8", -- Python Linter
-				"shellcheck", -- Bash Linter
-				"shfmt", -- Bash Formatter
-				"clang-format", -- C/C++ Formatter
-				"eslint_d", -- JS/TS Linter
-				"jdtls",
+				"prettier",
+				"stylua",
+				"black",
+				"isort",
+				"flake8",
+				"shellcheck",
+				"shfmt",
+				"clang-format",
+				"eslint_d",
 			},
 		})
 
-		-- 3. Setup Mason-LSPConfig (Language Servers)
-		-- ----------------------------------------------------------------------
+		-- Language servers installed automatically.
 		mason_lspconfig.setup({
 			ensure_installed = {
 				"lua_ls",
 				"pyright",
-				-- Add other servers here (e.g., "tsserver", "clangd")
 			},
 			-- automatic_enable (default true) starts installed servers via
 			-- `vim.lsp.enable` (nvim-lspconfig 1.0 / Nvim 0.11+).
