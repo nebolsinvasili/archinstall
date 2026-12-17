@@ -11,6 +11,15 @@ return {
 
 	opts = {
 		picker = { enabled = true },
+		-- Horizontal terminal at the bottom of the window, toggle with <leader>tt.
+		terminal = {
+			win = {
+				position = "bottom",
+				height = 0.3,
+				-- Keep the terminal background transparent like the rest of the UI.
+				wo = { winbar = "" },
+			},
+		},
 	},
 
 	config = function(_, opts)
@@ -95,6 +104,19 @@ return {
 		map("n", "<leader>sd", function()
 			Snacks.picker.diagnostics()
 		end, { desc = "Диагностика" })
+
+		-- Terminal (horizontal split at the bottom)
+		map("n", "<leader>tt", function()
+			Snacks.terminal.toggle()
+		end, { desc = "Терминал" })
+		local terminal_count = 1
+		map("n", "<leader>tT", function()
+			terminal_count = terminal_count + 1
+			Snacks.terminal.toggle(nil, { count = terminal_count })
+		end, { desc = "Новый терминал" })
+		map({ "n", "t" }, "<C-/>", function()
+			Snacks.terminal.toggle()
+		end, { desc = "Терминал" })
 
 		-- Meta
 		map("n", '<leader>s"', function()
