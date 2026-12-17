@@ -44,6 +44,15 @@
     },
 
 
+    "fonts": {
+
+        "packages": [
+            "ttf-jetbrains-mono-nerd",
+            "ttf-nerd-fonts-symbols"
+        ]
+    },
+
+
     "treesitter": {
 
         "packages": [
