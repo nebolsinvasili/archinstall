@@ -28,13 +28,13 @@ return {
 			cmdline_popup = {
 				position = { row = 5, col = "50%" },
 				size = { width = 60, height = "auto" },
-				border = { style = "none" },
+				border = { style = "rounded" },
 			},
 			popupmenu = {
 				relative = "editor",
 				position = { row = 8, col = "50%" },
 				size = { width = 60, height = 10 },
-				border = { style = "none" },
+				border = { style = "rounded" },
 			},
 		},
 		routes = {

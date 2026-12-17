@@ -9,7 +9,7 @@ return {
 	opts = {
 		preset = "helix",
 		win = {
-			border = "none",
+			border = "rounded",
 			padding = { 1, 2 },
 			wo = {
 				winblend = 0,
