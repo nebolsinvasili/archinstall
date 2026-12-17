@@ -60,8 +60,9 @@ return {
 				on_clear = function() end,
 			})
 
+			-- BufferLine keeps a transparent fill; lualine sections keep their
+			-- colored backgrounds so the mode block stays visible.
 			require("transparent").clear_prefix("BufferLine")
-			require("transparent").clear_prefix("lualine")
 		end,
 	},
 }
