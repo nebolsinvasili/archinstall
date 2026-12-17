@@ -48,6 +48,20 @@ return {
 	dependencies = { "nvim-tree/nvim-web-devicons" },
 
 	config = function()
+		-- Shorten long branch names to the first letter of each word,
+		-- e.g. "feat/neovim-transparency" -> "f/n-t".
+		local branch_fmt = function(branch)
+			if not branch or branch == "" then
+				return ""
+			end
+			if #branch <= 16 then
+				return branch
+			end
+			return (branch:gsub("[^/%-_]+", function(word)
+				return word:sub(1, 1)
+			end))
+		end
+
 		require("lualine").setup({
 			options = {
 				theme = theme,
@@ -57,7 +71,7 @@ return {
 			sections = {
 				lualine_a = { { "mode", separator = { left = "█" }, padding = { left = 1, right = 1 } } },
 				lualine_b = {
-					{ "branch", padding = { left = 1, right = 1 } },
+					{ "branch", icon = " ", fmt = branch_fmt, padding = { left = 1, right = 1 } },
 					{ "diff", padding = { left = 1, right = 1 } },
 					{ "diagnostics", padding = { left = 1, right = 1 } },
 				},
