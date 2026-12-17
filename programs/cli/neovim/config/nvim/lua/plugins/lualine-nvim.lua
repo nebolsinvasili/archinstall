@@ -1,8 +1,5 @@
--- ==========================================================================
--- STATUSLINE (lualine)
--- ==========================================================================
--- Colors are taken from the foot terminal palette (lua/config/foot_theme.lua).
--- Backgrounds are NONE to keep the statusline transparent.
+-- Import user environment settings
+local env = require("config.user_env").config
 local colors = require("config.foot_theme")
 
 local theme = {
@@ -49,6 +46,20 @@ return {
 		"nvim-tree/nvim-web-devicons",
 	},
 	config = function()
+		local conditions = {
+			buffer_not_empty = function()
+				return vim.fn.empty(vim.fn.expand("%:t")) ~= 1
+			end,
+			hide_in_width = function()
+				return vim.fn.winwidth(0) > 80
+			end,
+			check_git_workspace = function()
+				local filepath = vim.fn.expand("%:p:h")
+				local gitdir = vim.fn.finddir(".git", filepath .. ";")
+				return gitdir and #gitdir > 0 and #gitdir < #filepath
+			end,
+		}
+
 		local mode = {
 			"mode",
 			fmt = function(str)
@@ -79,7 +90,42 @@ return {
 			always_visible = false,
 			padding = { left = 1, right = 3 },
 		}
-
+		local diff = {
+			"diff",
+			colored = true,
+			symbols = { added = " ", modified = " ", removed = " " },
+			padding = { left = 2, right = 10 },
+		}
+		local lsp = {
+			-- LSP server name .
+			function()
+				local msg = "No Active Lsp"
+				local buf_ft = vim.api.nvim_buf_get_option(0, "filetype")
+				local clients = vim.lsp.get_active_clients()
+				if next(clients) == nil then
+					return msg
+				end
+				for _, client in ipairs(clients) do
+					local filetypes = client.config.filetypes
+					if filetypes and vim.fn.index(filetypes, buf_ft) ~= -1 then
+						return client.name
+					end
+				end
+				return msg
+			end,
+			icon = " LSP:",
+			symbols = {
+				-- Standard unicode symbols to cycle through for LSP progress:
+				spinner = { "⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏" },
+				-- Standard unicode symbol for when LSP is done:
+				done = "✓",
+				-- Delimiter inserted between LSP names:
+				separator = " ",
+			},
+			color = { fg = "#ffffff", gui = "bold" },
+			padding = { left = 1, right = 1 },
+			ignore_lsp = {}, -- List of LSP names to ignore (e.g., `null-ls`):
+		}
 		local filetype = {
 			"filetype",
 			padding = { left = 1, right = 1 },
@@ -92,6 +138,10 @@ return {
 				dos = "",
 				mac = "",
 			},
+		}
+
+		local encoding = {
+			"encoding",
 		}
 
 		local location = {
@@ -108,23 +158,62 @@ return {
 				globalstatus = true, -- Matches 'laststatus=3' in config/options.lua
 			},
 			sections = {
-				lualine_a = { mode },
-				lualine_b = { branch },
-				lualine_c = { filename },
-				lualine_x = { diagnostics, filetype },
-				lualine_y = { fileformat },
-				lualine_z = { location },
+				lualine_a = {
+					mode,
+				},
+				lualine_b = {
+					branch,
+				},
+				lualine_c = {
+					filename,
+				},
+				lualine_x = {
+					diagnostics,
+					diff,
+					lsp,
+					filetype,
+				},
+				lualine_y = {
+					-- encoding,
+					fileformat,
+				},
+				lualine_z = {
+					location,
+				},
 			},
 			inactive_sections = {
-				lualine_a = { mode },
-				lualine_b = { branch },
-				lualine_c = { filename },
-				lualine_x = { diagnostics, filetype },
-				lualine_y = { fileformat },
-				lualine_z = { location },
+				lualine_a = {
+					mode,
+				},
+				lualine_b = {
+					branch,
+				},
+				lualine_c = {
+					filename,
+				},
+				lualine_x = {
+					diagnostics,
+					diff,
+					lsp,
+					filetype,
+				},
+				lualine_y = {
+					-- encoding,
+					fileformat,
+				},
+				lualine_z = {
+					location,
+				},
+			},
+			tabline = { -- If you want tabline to shift too
+				-- lualine_a = { nvim_tree_shift },
 			},
 			extensions = {
+				"fugitive",
+				"nvim-tree",
 				"lazy",
+				"mason",
+				"man",
 			},
 		}
 
