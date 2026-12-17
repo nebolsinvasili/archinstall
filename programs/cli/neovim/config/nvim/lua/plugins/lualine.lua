@@ -69,7 +69,7 @@ return {
 				section_separators = { left = "█", right = "█" },
 			},
 			sections = {
-				lualine_a = { { "mode", separator = { left = "█" }, padding = { left = 1, right = 1 } } },
+				lualine_a = { { "mode", padding = { left = 1, right = 1 } } },
 				lualine_b = {
 					{ "branch", icon = " ", fmt = branch_fmt, padding = { left = 1, right = 1 } },
 					{ "diff", padding = { left = 1, right = 1 } },
