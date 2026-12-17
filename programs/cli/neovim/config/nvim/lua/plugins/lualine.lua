@@ -123,11 +123,10 @@ return {
 		end
 
 		local macro_fmt = function()
+			if not blink_visible then
+				return string.rep(" ", vim.fn.strdisplaywidth(" REC"))
+			end
 			return " REC"
-		end
-
-		local macro_visible = function()
-			return vim.fn.reg_recording() ~= "" and blink_visible
 		end
 
 		require("lualine").setup({
@@ -148,7 +147,7 @@ return {
 					{ tree_path, padding = { left = 1, right = 1 }, cond = is_tree },
 				},
 				lualine_x = {
-					{ macro_fmt, padding = { left = 1, right = 1 }, cond = macro_visible, color = { fg = colors.red, gui = "bold" } },
+					{ macro_fmt, padding = { left = 1, right = 1 }, cond = recording, color = { fg = colors.red, gui = "bold" } },
 					{ "filetype", padding = { left = 1, right = 1 }, cond = not_tree },
 				},
 				lualine_y = {},
