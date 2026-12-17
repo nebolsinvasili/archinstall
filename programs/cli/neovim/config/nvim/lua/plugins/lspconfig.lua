@@ -79,7 +79,7 @@ return {
 				local opts = { buffer = event.buf, silent = true }
 
 				-- Navigation
-				map("n", "gD", vim.lsp.buf.declaration, vim.tbl_extend("force", opts, { desc = "Объявление" }))
+				-- gd, gD, gr, gI, gy are mapped via Snacks picker in lua/plugins/snacks.lua.
 				map("n", "K", vim.lsp.buf.hover, vim.tbl_extend("force", opts, { desc = "Документация" }))
 
 				-- Actions
