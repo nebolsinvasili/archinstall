@@ -78,7 +78,16 @@ return {
 				lualine_c = { { "filename", padding = { left = 1, right = 1 } } },
 				lualine_x = { { "filetype", padding = { left = 1, right = 1 } } },
 				lualine_y = {},
-				lualine_z = { { "location", separator = {}, padding = { left = 0, right = 0 } } },
+				lualine_z = {
+					{
+						"location",
+						separator = {},
+						fmt = function(str)
+							return vim.trim(str)
+						end,
+						padding = { left = 1, right = 1 },
+					},
+				},
 			},
 			inactive_sections = {
 				lualine_a = { "filename" },
