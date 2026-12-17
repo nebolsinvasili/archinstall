@@ -1,0 +1,12 @@
+[tool.poetry]
+name = "hello-world"
+version = "0.1.0"
+description = "Hello World test project"
+authors = ["Local Developer <dev@example.com>"]
+
+[tool.poetry.dependencies]
+python = "^3.11"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
