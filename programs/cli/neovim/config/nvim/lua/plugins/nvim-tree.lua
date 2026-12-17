@@ -1,5 +1,5 @@
 -- ==========================================================================
--- 1. FILE EXPLORER (NvimTree)
+-- FILE EXPLORER (NvimTree)
 -- ==========================================================================
 return {
 	"nvim-tree/nvim-tree.lua",
@@ -12,13 +12,43 @@ return {
 
 	config = function()
 		local nvim_tree = require("nvim-tree")
+		local map = vim.keymap.set
+
+		-- Keymaps inside the tree buffer.
+		local function on_attach(bufnr)
+			local api = require("nvim-tree.api")
+
+			local function opt(desc)
+				return { desc = "nvim-tree: " .. desc, buffer = bufnr, noremap = true, silent = true, nowait = true }
+			end
+
+			-- Navigation
+			map("n", "<CR>", api.node.open.edit, opt("Open"))
+			map("n", "<C-v>", api.node.open.vertical, opt("Open: Vertical Split"))
+			map("n", "<C-x>", api.node.open.horizontal, opt("Open: Horizontal Split"))
+
+			-- Tree Management
+			map("n", "q", api.tree.close, opt("Close"))
+			map("n", "W", api.tree.collapse_all, opt("Collapse"))
+			map("n", "S", api.tree.search_node, opt("Search"))
+			map("n", "?", api.tree.toggle_help, opt("Help"))
+			map("n", "<C-k>", api.node.show_info_popup, opt("Info"))
+
+			-- Custom Resizing
+			map("n", ">", function()
+				vim.cmd("NvimTreeResize +10")
+			end, opt("Expand Width"))
+			map("n", "<", function()
+				vim.cmd("NvimTreeResize -10")
+			end, opt("Collapse Width"))
+		end
 
 		-- ----------------------------------------------------------------------
 		-- Setup Options
 		-- ----------------------------------------------------------------------
 		nvim_tree.setup({
-			-- on_attach               = on_attach,
-			on_attach = require("config.keymaps").nvim_tree(),
+			on_attach = on_attach,
+			hijack_cursor = true,
 			disable_netrw = true,
 			hijack_netrw = true,
 			sync_root_with_cwd = true,
@@ -85,11 +115,6 @@ return {
 				end,
 				indent_markers = {
 					enable = true,
-					--icons = {
-					--corner = '└ ',
-					--edge = '│ ',
-					--none = '  ',
-					--},
 				},
 				icons = {
 					padding = " ",
