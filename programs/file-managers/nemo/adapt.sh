@@ -43,6 +43,13 @@ NEMO_ICON_THEME="WhiteSur-dark"
 NEMO_FONT_FAMILY="JetBrainsMono Nerd Font"
 NEMO_DESKTOP_FONT_FAMILY="JetBrainsMono Nerd Font"
 
+# Терминал для «Открыть в терминале» в Nemo: Nemo читает
+# org.cinnamon.desktop.default-applications.terminal и подставляет exec-arg
+# перед командой. GIO для приложений с Terminal=true ищет xdg-terminal-exec.
+NEMO_TERMINAL_EXEC="foot"
+NEMO_TERMINAL_ARG="--"
+GIO_TERMINAL_EXEC="xdg-terminal-exec"
+
 DRY_RUN=false
 
 usage() {
@@ -105,6 +112,9 @@ apply_adaptation() {
         screen_log "org.gnome.desktop.interface icon-theme = $NEMO_ICON_THEME"
         screen_log "org.gnome.desktop.interface font-name  = $font_name"
         screen_log "org.nemo.desktop font                 = $desktop_font"
+        screen_log "org.cinnamon.desktop.default-applications.terminal exec     = $NEMO_TERMINAL_EXEC"
+        screen_log "org.cinnamon.desktop.default-applications.terminal exec-arg = $NEMO_TERMINAL_ARG"
+        screen_log "org.gnome.desktop.default-applications.terminal exec        = $GIO_TERMINAL_EXEC"
         return 0
     fi
 
@@ -112,11 +122,14 @@ apply_adaptation() {
     set_gsettings_if_changed org.gnome.desktop.interface icon-theme "'$NEMO_ICON_THEME'" && changed=true
     set_gsettings_if_changed org.gnome.desktop.interface font-name "'$font_name'" && changed=true
     set_gsettings_if_changed org.nemo.desktop font "'$desktop_font'" && changed=true
+    set_gsettings_if_changed org.cinnamon.desktop.default-applications.terminal exec "'$NEMO_TERMINAL_EXEC'" && changed=true
+    set_gsettings_if_changed org.cinnamon.desktop.default-applications.terminal exec-arg "'$NEMO_TERMINAL_ARG'" && changed=true
+    set_gsettings_if_changed org.gnome.desktop.default-applications.terminal exec "'$GIO_TERMINAL_EXEC'" && changed=true
 
     if [[ "$changed" == true ]]; then
-        screen_log "Обновлены настройки Nemo (профиль $SCREEN_PROFILE, тема $NEMO_GTK_THEME, иконки $NEMO_ICON_THEME, шрифт $font_name)"
+        screen_log "Обновлены настройки Nemo (профиль $SCREEN_PROFILE, тема $NEMO_GTK_THEME, иконки $NEMO_ICON_THEME, шрифт $font_name, терминал $NEMO_TERMINAL_EXEC)"
     else
-        screen_log "Адаптация Nemo не изменилась (профиль $SCREEN_PROFILE, тема $NEMO_GTK_THEME, иконки $NEMO_ICON_THEME, шрифт $font_name)"
+        screen_log "Адаптация Nemo не изменилась (профиль $SCREEN_PROFILE, тема $NEMO_GTK_THEME, иконки $NEMO_ICON_THEME, шрифт $font_name, терминал $NEMO_TERMINAL_EXEC)"
     fi
 }
 

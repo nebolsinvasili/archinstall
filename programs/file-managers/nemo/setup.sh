@@ -80,6 +80,66 @@ configure_archive_apps() {
 }
 
 # ============================================================
+# Раскладка действий Nemo (архивы через Xarchiver)
+# ============================================================
+# Пользовательские .nemo_action раскладываются в ~/.local/share/nemo/actions:
+# контекстное меню Nemo подхватывает их без расширений-плагинов.
+deploy_actions() {
+    local dry_run="$1"
+    local actions_dir="$HOME/.local/share/nemo/actions"
+    local action
+
+    [[ -d "$SCRIPT_DIR/config/nemo/actions" ]] || return 0
+
+    for action in "$SCRIPT_DIR"/config/nemo/actions/*.nemo_action; do
+        [[ -f "$action" ]] || continue
+
+        if [[ "$dry_run" == true ]]; then
+            log_info "[DRY-RUN] install -D -m 0644 $action $actions_dir/$(basename "$action")"
+        else
+            install -D -m 0644 "$action" "$actions_dir/$(basename "$action")" \
+                || log_warn "Не удалось установить действие Nemo: $(basename "$action")."
+        fi
+    done
+}
+
+# ============================================================
+# Текстовые файлы и код: neovim по умолчанию
+# ============================================================
+# org.neovim.nvim.desktop имеет Terminal=true; GIO запускает его через
+# xdg-terminal-exec (пакет xdg-terminal-exec), который находит foot.
+configure_text_apps() {
+    local dry_run="$1"
+    local text_types=(
+        text/plain text/x-python application/x-shellscript text/x-shellscript
+        text/x-csrc text/x-chdr text/x-c++src text/x-c++hdr text/x-c
+        text/x-c++ text/x-java text/x-rust text/x-go text/x-makefile
+        text/x-pascal text/x-tcl text/x-tex text/x-moc
+    )
+
+    if ! command_exists xdg-mime; then
+        log_warn "xdg-mime не найден — ассоциации текстовых файлов не назначены."
+        return 0
+    fi
+
+    if [[ ! -f /usr/share/applications/org.neovim.nvim.desktop ]]; then
+        log_warn "neovim не установлен — текстовые файлы откроются прежним приложением."
+        return 0
+    fi
+
+    local mime
+
+    for mime in "${text_types[@]}"; do
+        if [[ "$dry_run" == true ]]; then
+            log_info "[DRY-RUN] xdg-mime default org.neovim.nvim.desktop $mime"
+        else
+            xdg-mime default org.neovim.nvim.desktop "$mime" \
+                || log_warn "Не удалось назначить neovim для $mime."
+        fi
+    done
+}
+
+# ============================================================
 # Main
 # ============================================================
 main() {
@@ -93,7 +153,9 @@ main() {
         --file "$DEPENDENCIES_FILE" \
         "$@" \
         && adapt_ui "$dry_run" \
-        && configure_archive_apps "$dry_run"
+        && configure_archive_apps "$dry_run" \
+        && configure_text_apps "$dry_run" \
+        && deploy_actions "$dry_run"
 }
 
 # ============================================================

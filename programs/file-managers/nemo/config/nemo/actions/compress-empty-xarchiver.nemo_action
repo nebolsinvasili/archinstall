@@ -1,0 +1,8 @@
+[Nemo Action]
+Name=Создать архив…
+Comment=Выбрать файлы и создать архив через Xarchiver
+Exec=xarchiver -a
+Selection=none
+Extensions=any;
+Icon-Name=archive-insert
+Dependencies=xarchiver;

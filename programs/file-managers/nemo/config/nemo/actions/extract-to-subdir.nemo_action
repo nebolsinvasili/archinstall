@@ -1,0 +1,8 @@
+[Nemo Action]
+Name=Извлечь в подкаталог…
+Comment=Извлечь архив в подкаталог с его именем
+Exec=xarchiver -d %F
+Selection=s
+Mimetypes=application/zip;application/x-tar;application/x-7z-compressed;application/x-rar;application/vnd.rar;application/x-zip-compressed;application/gzip;application/x-gzip;application/x-bzip;application/x-bzip2;application/x-xz;application/x-compressed-tar;application/x-bzip-compressed-tar;application/x-bzip2-compressed-tar;application/x-xz-compressed-tar;application/x-zstd-compressed-tar;application/zstd;application/x-lz4;application/x-lzip;application/x-lzma;application/x-cpio;application/x-archive;application/java-archive;application/x-java-archive;application/vnd.android.package-archive;application/x-cd-image;application/x-iso9660-image;application/x-squashfs;application/x-cab;application/x-arj;application/x-lha;application/x-rzip;application/x-zpaq;application/x-cb7;application/x-cbr;application/x-cbt;application/x-cbz;application/vnd.comicbook-rar;application/vnd.comicbook+zip;
+Icon-Name=archive-extract
+Dependencies=xarchiver;
