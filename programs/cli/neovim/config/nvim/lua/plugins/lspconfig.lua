@@ -10,9 +10,16 @@ return {
 	dependencies = {
 		"williamboman/mason.nvim",
 		"williamboman/mason-lspconfig.nvim",
+		"saghen/blink.cmp",
 	},
 
 	config = function()
+		-- Give LSP servers the extra capabilities blink.cmp supports
+		-- (snippet expansion, richer completion item fields).
+		vim.lsp.config("*", {
+			capabilities = require("blink.cmp").get_lsp_capabilities(),
+		})
+
 		-- Server-specific settings (started by mason-lspconfig via vim.lsp.enable).
 		vim.lsp.config("lua_ls", {
 			settings = {
