@@ -25,7 +25,8 @@ done
 source "$ROOT_DIR/lib/init.sh"
 
 # Пакет rust конфликтует с rustup, а --noconfirm не разрешает конфликты.
-if pacman -Q rust &>/dev/null; then
+# pacman -Q rust может вернуть rustup (он предоставляет псевдоимя rust), поэтому ищем точное имя пакета.
+if pacman -Qq rust 2>/dev/null | grep -qx 'rust'; then
     log_error "Package 'rust' conflicts with rustup. Remove it first: sudo pacman -Rns rust"
     exit 1
 fi
@@ -33,6 +34,7 @@ fi
 log_info "Installing Rust toolchain (rustup)..."
 yay -S rustup --needed --noconfirm
 rustup default stable
+rustup update stable
 
 log_info "Pin a per-project toolchain: rustup override set <toolchain> (or rust-toolchain.toml)"
 log_ok "Rust toolchain installed."
