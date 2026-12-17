@@ -15,6 +15,7 @@ return {
 			"c",
 			"cpp",
 			"css",
+			"csv",
 			"html",
 			"javascript",
 			"json",
@@ -22,6 +23,7 @@ return {
 			"markdown",
 			"python",
 			"rust",
+			"tsv",
 			"typescript",
 			"vim",
 			"yaml",
@@ -38,7 +40,12 @@ return {
 		vim.api.nvim_create_autocmd("FileType", {
 			pattern = parsers,
 			callback = function()
-				vim.treesitter.start()
+				-- Parser may be missing (e.g. csv/tsv not installed yet); fall
+				-- back to Vim syntax highlighting in that case.
+				if pcall(vim.treesitter.start) then
+					return
+				end
+				vim.bo.syntax = vim.bo.filetype
 			end,
 		})
 

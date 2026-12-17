@@ -21,7 +21,12 @@ vim.g.mapleader      = env.config.mapleader       -- Primary leader key (e.g., S
 vim.g.maplocalleader = env.config.maplocalleader  -- Local leader key (e.g., Backslash)
 
 -- --------------------------------------------------------------------------
--- 3. Bootstrap Plugin Manager
+-- 3. Data file formatting (JSON / CSV)
+-- --------------------------------------------------------------------------
+require("config.datafiles").setup()
+
+-- --------------------------------------------------------------------------
+-- 4. Bootstrap Plugin Manager
 -- --------------------------------------------------------------------------
 -- Load 'lua/config/lazy.lua' which installs lazy.nvim and loads plugins.
 require("config.lazy")
