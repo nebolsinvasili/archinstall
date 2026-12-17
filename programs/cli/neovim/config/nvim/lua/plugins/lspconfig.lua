@@ -13,6 +13,62 @@ return {
 	},
 
 	config = function()
+		-- Server-specific settings (started by mason-lspconfig via vim.lsp.enable).
+		vim.lsp.config("lua_ls", {
+			settings = {
+				Lua = {
+					diagnostics = { globals = { "vim" } },
+					workspace = { checkThirdParty = false },
+					telemetry = { enable = false },
+				},
+			},
+		})
+
+		vim.lsp.config("pyright", {
+			settings = {
+				python = {
+					analysis = {
+						typeCheckingMode = "basic",
+						autoSearchPaths = true,
+						useLibraryCodeForTypes = true,
+					},
+				},
+			},
+		})
+
+		vim.lsp.config("gopls", {
+			settings = {
+				gopls = {
+					analyses = { unusedparams = true, shadow = true },
+					staticcheck = true,
+					gofumpt = true,
+				},
+			},
+		})
+
+		vim.lsp.config("clangd", {
+			cmd = { "clangd", "--background-index", "--clang-tidy", "--header-insertion=iwyu" },
+		})
+
+		vim.lsp.config("rust_analyzer", {
+			settings = {
+				["rust-analyzer"] = {
+					checkOnSave = true,
+					check = { command = "clippy" },
+					cargo = { allFeatures = true },
+				},
+			},
+		})
+
+		vim.lsp.config("jdtls", {
+			settings = {
+				java = {
+					signatureHelp = { enabled = true },
+					completion = { favoriteStaticMembers = { "org.junit.Assert.*" } },
+				},
+			},
+		})
+
 		vim.api.nvim_create_autocmd("LspAttach", {
 			callback = function(event)
 				local map = vim.keymap.set

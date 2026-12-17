@@ -44,6 +44,10 @@ return {
 			ensure_installed = {
 				"lua_ls",
 				"pyright",
+				"gopls",
+				"clangd",
+				"jdtls",
+				"rust_analyzer",
 			},
 			-- automatic_enable (default true) starts installed servers via
 			-- `vim.lsp.enable` (nvim-lspconfig 1.0 / Nvim 0.11+).
