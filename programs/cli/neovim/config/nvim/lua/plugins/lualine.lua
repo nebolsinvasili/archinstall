@@ -66,10 +66,10 @@ return {
 			options = {
 				theme = theme,
 				component_separators = "|",
-				section_separators = { left = "█", right = "█" },
+				section_separators = { left = "", right = "" },
 			},
 			sections = {
-				lualine_a = { { "mode", padding = { left = 1, right = 1 } } },
+				lualine_a = { { "mode", separator = {}, padding = { left = 1, right = 1 } } },
 				lualine_b = {
 					{ "branch", icon = " ", fmt = branch_fmt, padding = { left = 1, right = 1 } },
 					{ "diff", padding = { left = 1, right = 1 } },
@@ -78,7 +78,7 @@ return {
 				lualine_c = { { "filename", padding = { left = 1, right = 1 } } },
 				lualine_x = { { "filetype", padding = { left = 1, right = 1 } } },
 				lualine_y = {},
-				lualine_z = { { "location", separator = { right = "█" }, padding = { left = 0, right = 0 } } },
+				lualine_z = { { "location", separator = {}, padding = { left = 0, right = 0 } } },
 			},
 			inactive_sections = {
 				lualine_a = { "filename" },
