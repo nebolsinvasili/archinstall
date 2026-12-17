@@ -17,5 +17,10 @@
   "terminal": {
     "manager": "pacman",
     "packages": ["xdg-terminal-exec"]
+  },
+
+  "xdg-utils": {
+    "manager": "pacman",
+    "packages": ["xdg-utils"]
   }
 }
