@@ -3,6 +3,7 @@
 -- ==========================================================================
 -- Indent guides and scope lines so nested loops/functions stay visible.
 local colors = require("config.foot_theme")
+local blocks = require("config.blocks")
 
 return {
 	"lukas-reineke/indent-blankline.nvim",
@@ -20,16 +21,7 @@ return {
 			show_start = false,
 			show_end = false,
 			include = {
-				node_type = {
-					lua = { "function_declaration", "function_definition", "do_statement", "if_statement", "for_statement", "while_statement", "repeat_statement" },
-					python = { "function_definition", "class_definition", "if_statement", "for_statement", "while_statement", "try_statement", "with_statement" },
-					javascript = { "function_declaration", "function_expression", "arrow_function", "if_statement", "for_statement", "while_statement", "try_statement" },
-					typescript = { "function_declaration", "function_expression", "arrow_function", "if_statement", "for_statement", "while_statement", "try_statement" },
-					bash = { "function_definition", "if_statement", "for_statement", "while_statement", "case_statement" },
-					rust = { "function_item", "if_expression", "for_expression", "while_expression", "loop_expression", "match_expression" },
-					c = { "function_definition", "if_statement", "for_statement", "while_statement" },
-					cpp = { "function_definition", "if_statement", "for_statement", "while_statement" },
-				},
+				node_type = blocks.types,
 			},
 		},
 		exclude = {
