@@ -69,7 +69,7 @@ return {
 
 			-- Filters
 			filters = {
-				dotfiles = true,
+				dotfiles = false,
 				git_ignored = true,
 				custom = { ".git" },
 				exclude = {},
@@ -79,6 +79,7 @@ return {
 			view = {
 				width = 30,
 				side = "left",
+				number = true,
 			},
 
 			-- Renderer & Icons
@@ -157,10 +158,6 @@ return {
 			hijack_directories = {
 				enable = true,
 				auto_open = true,
-			},
-			system_open = {
-				cmd = "",
-				args = {},
 			},
 			diagnostics = {
 				enable = true,

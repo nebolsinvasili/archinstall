@@ -62,6 +62,25 @@ return {
 			end))
 		end
 
+		local is_tree = function()
+			return vim.bo.filetype == "NvimTree"
+		end
+
+		local tree_path = function()
+			local ok, api = pcall(require, "nvim-tree.api")
+			if not ok then
+				return ""
+			end
+			local node = api.tree.get_node_under_cursor()
+			local root = api.tree.get_nodes()
+			local path = node and node.absolute_path or (root and root.absolute_path) or vim.fn.expand("%:p")
+			return vim.fn.fnamemodify(path, ":~")
+		end
+
+		local not_tree = function()
+			return not is_tree()
+		end
+
 		require("lualine").setup({
 			options = {
 				theme = theme,
@@ -69,14 +88,17 @@ return {
 				section_separators = { left = "", right = "" },
 			},
 			sections = {
-				lualine_a = { { "mode", separator = {}, padding = { left = 1, right = 1 } } },
+				lualine_a = { { "mode", separator = {}, padding = { left = 1, right = 1 }, cond = not_tree } },
 				lualine_b = {
-					{ "branch", icon = " ", fmt = branch_fmt, padding = { left = 1, right = 1 } },
-					{ "diff", padding = { left = 1, right = 1 } },
-					{ "diagnostics", padding = { left = 1, right = 1 } },
+					{ "branch", icon = " ", fmt = branch_fmt, padding = { left = 1, right = 1 }, cond = not_tree },
+					{ "diff", padding = { left = 1, right = 1 }, cond = not_tree },
+					{ "diagnostics", padding = { left = 1, right = 1 }, cond = not_tree },
 				},
-				lualine_c = { { "filename", padding = { left = 1, right = 1 } } },
-				lualine_x = { { "filetype", padding = { left = 1, right = 1 } } },
+				lualine_c = {
+					{ "filename", padding = { left = 1, right = 1 }, cond = not_tree },
+					{ tree_path, padding = { left = 1, right = 1 }, cond = is_tree },
+				},
+				lualine_x = { { "filetype", padding = { left = 1, right = 1 }, cond = not_tree } },
 				lualine_y = {},
 				lualine_z = {
 					{
@@ -86,6 +108,7 @@ return {
 							return vim.trim(str)
 						end,
 						padding = { left = 1, right = 1 },
+						cond = not_tree,
 					},
 				},
 			},
