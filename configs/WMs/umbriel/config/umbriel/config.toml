@@ -25,6 +25,15 @@ files = ["panels.toml"]
 files = ["generated/tuning.toml"]
 
 # ==============================================================================
+# Environment
+# Переменные для приложений, запускаемых композитором. Тема курсора macOS
+# (apple_cursor) — одна для Wayland, XWayland, Qt и Electron.
+# https://docs.noctalia.dev/umbriel/configuration/#environment
+#
+[environment]
+XCURSOR_THEME = "macOS"
+
+# ==============================================================================
 # General
 # Optional session examples. XWayland support is enabled by default.
 # https://docs.noctalia.dev/umbriel/configuration/#general
@@ -178,6 +187,12 @@ radius = 3
 # x11_input_allow = false # true lets any X11 app control the desktop without a prompt
 # tiled_edge_resize = false # true resizes tiled windows by dragging their edges
 #
+# Курсор в стиле macOS: тема apple_cursor (AUR). Размер по умолчанию — 24;
+# ui-adapt.sh перекрывает size под профиль экрана в generated/tuning.toml.
+[input.cursor]
+theme = "macOS"
+size = 24
+
 [input.keyboard]
 layout = "us,ru"
 options = "grp:win_space_toggle"

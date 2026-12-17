@@ -50,6 +50,11 @@
     "packages": ["noto-fonts", "ttf-jetbrains-mono-nerd"]
   },
 
+  "cursor": {
+    "manager": "yay",
+    "packages": ["apple_cursor"]
+  },
+
   "apps": {
     "manager": "pacman",
     "packages": ["mpv", "imv", "wl-clipboard"]

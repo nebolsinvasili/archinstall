@@ -43,6 +43,9 @@ SCREEN_BASE_GTK_FONT=10
 SCREEN_BASE_OBSIDIAN_FONT=16
 SCREEN_BASE_DPI=96
 
+# Тема курсора в стиле macOS (пакет apple_cursor, AUR).
+SCREEN_CURSOR_THEME="macOS"
+
 # ============================================================
 # Логирование и установка файлов
 # ============================================================
@@ -237,7 +240,7 @@ profile_for_width() {
     else
         SCREEN_PROFILE=compact
         SCREEN_UI_SCALE=0.90
-        SCREEN_FONT_SIZE=10.0
+        SCREEN_FONT_SIZE=9.0
         SCREEN_PAD=10
         SCREEN_CURSOR_SIZE=20
         SCREEN_BAR_THICKNESS=24

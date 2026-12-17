@@ -9,6 +9,7 @@
 # ~/.config/gtk-4.0/settings.ini:
 #   gtk-xft-dpi          — поправка DPI на плотность матрицы;
 #   gtk-font-name        — размер шрифта по профилю экрана;
+#   gtk-cursor-theme-name — тема курсора в стиле macOS;
 #   gtk-cursor-theme-size — размер курсора.
 # Остальные секции, ключи и комментарии сохраняются.
 #
@@ -65,13 +66,24 @@ parse_args() {
     done
 }
 
+# Устанавливает ключ gsettings, только если текущее значение отличается.
+set_gsettings_if_changed() {
+    local schema="$1" key="$2" value="$3"
+    local current
+
+    current="$(gsettings get "$schema" "$key" 2>/dev/null || true)"
+    [[ "$current" == "$value" ]] && return 0
+
+    gsettings set "$schema" "$key" "$value" 2>/dev/null || true
+}
+
 # Обновляет секцию [Settings] в settings.ini, сохраняя остальное содержимое.
 render_settings() {
-    local source="$1" dpi="$2" font="$3" cursor="$4"
+    local source="$1" dpi="$2" font="$3" cursor_theme="$4" cursor="$5"
 
-    awk -v dpi="$dpi" -v font="$font" -v cursor="$cursor" '
+    awk -v dpi="$dpi" -v font="$font" -v cursor_theme="$cursor_theme" -v cursor="$cursor" '
         function is_managed(line) {
-            return line ~ /^[[:space:]]*(gtk-xft-dpi|gtk-font-name|gtk-cursor-theme-size)[[:space:]]*=/
+            return line ~ /^[[:space:]]*(gtk-xft-dpi|gtk-font-name|gtk-cursor-theme-name|gtk-cursor-theme-size)[[:space:]]*=/
         }
         {
             lines[NR] = $0
@@ -84,6 +96,7 @@ render_settings() {
                 print "[Settings]"
                 print "gtk-xft-dpi=" dpi
                 print "gtk-font-name=" font
+                print "gtk-cursor-theme-name=" cursor_theme
                 print "gtk-cursor-theme-size=" cursor
                 exit
             }
@@ -97,6 +110,7 @@ render_settings() {
             print lines[settings]
             print "gtk-xft-dpi=" dpi
             print "gtk-font-name=" font
+            print "gtk-cursor-theme-name=" cursor_theme
             print "gtk-cursor-theme-size=" cursor
             for (i = settings + 1; i <= end; i++) {
                 if (!is_managed(lines[i])) print lines[i]
@@ -107,7 +121,7 @@ render_settings() {
 }
 
 apply_adaptation() {
-    local dpi font_name cursor tmp3 tmp4
+    local dpi font_name cursor cursor_theme tmp3 tmp4
     local changed3=false changed4=false
 
     if ! screen_profile_detect; then
@@ -118,20 +132,21 @@ apply_adaptation() {
     dpi="$(screen_gtk_xft_dpi)"
     font_name="$GTK_FONT_FAMILY $(screen_gtk_font_size)"
     cursor="$(screen_cursor_px)"
+    cursor_theme="$SCREEN_CURSOR_THEME"
 
     tmp3="$(mktemp)"
     tmp4="$(mktemp)"
 
     if [[ -f "$GTK3_SETTINGS" ]]; then
-        render_settings "$GTK3_SETTINGS" "$dpi" "$font_name" "$cursor" >"$tmp3"
+        render_settings "$GTK3_SETTINGS" "$dpi" "$font_name" "$cursor_theme" "$cursor" >"$tmp3"
     else
-        render_settings /dev/null "$dpi" "$font_name" "$cursor" >"$tmp3"
+        render_settings /dev/null "$dpi" "$font_name" "$cursor_theme" "$cursor" >"$tmp3"
     fi
 
     if [[ -f "$GTK4_SETTINGS" ]]; then
-        render_settings "$GTK4_SETTINGS" "$dpi" "$font_name" "$cursor" >"$tmp4"
+        render_settings "$GTK4_SETTINGS" "$dpi" "$font_name" "$cursor_theme" "$cursor" >"$tmp4"
     else
-        render_settings /dev/null "$dpi" "$font_name" "$cursor" >"$tmp4"
+        render_settings /dev/null "$dpi" "$font_name" "$cursor_theme" "$cursor" >"$tmp4"
     fi
 
     if [[ "$DRY_RUN" == true ]]; then
@@ -139,6 +154,8 @@ apply_adaptation() {
         cat "$tmp3"
         screen_log "== $GTK4_SETTINGS =="
         cat "$tmp4"
+        screen_log "org.gnome.desktop.interface cursor-theme = '$cursor_theme'"
+        screen_log "org.gnome.desktop.interface cursor-size  = $cursor"
         rm -f "$tmp3" "$tmp4"
         return 0
     fi
@@ -146,10 +163,15 @@ apply_adaptation() {
     screen_install_if_changed "$tmp3" "$GTK3_SETTINGS" && changed3=true
     screen_install_if_changed "$tmp4" "$GTK4_SETTINGS" && changed4=true
 
+    if command -v gsettings >/dev/null 2>&1; then
+        set_gsettings_if_changed org.gnome.desktop.interface cursor-theme "'$cursor_theme'"
+        set_gsettings_if_changed org.gnome.desktop.interface cursor-size "$cursor"
+    fi
+
     if [[ "$changed3" == true || "$changed4" == true ]]; then
-        screen_log "Обновлены настройки GTK (профиль $SCREEN_PROFILE, шрифт $font_name, курсор ${cursor}px, DPI $dpi)"
+        screen_log "Обновлены настройки GTK (профиль $SCREEN_PROFILE, шрифт $font_name, курсор $cursor_theme ${cursor}px, DPI $dpi)"
     else
-        screen_log "Адаптация GTK не изменилась (профиль $SCREEN_PROFILE, шрифт $font_name, курсор ${cursor}px)"
+        screen_log "Адаптация GTK не изменилась (профиль $SCREEN_PROFILE, шрифт $font_name, курсор $cursor_theme ${cursor}px)"
     fi
 }
 

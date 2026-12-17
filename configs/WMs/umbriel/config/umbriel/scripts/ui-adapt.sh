@@ -14,6 +14,7 @@
 # только для тех экранов, которым они нужны:
 #
 #   ~/.config/umbriel/generated/tuning.toml  — размеры плавающих панелей Noctalia
+#                                              и размер курсора по профилю экрана
 #
 # Файл подключён в config.toml через [include.optional] и подхватывается без
 # перезапуска сессии. Масштаб и шрифт Noctalia настраивает отдельный адаптер
@@ -162,6 +163,15 @@ umbriel_panels() {
     [[ "$printed" == true ]]
 }
 
+# Адаптивный размер курсора под профиль основного экрана. Тема задана в
+# базовом config.toml ([input.cursor]), здесь перекрывается только size.
+umbriel_cursor() {
+    local cursor_size="$1"
+
+    printf '\n[input.cursor]\n'
+    printf 'size = %s\n' "$cursor_size"
+}
+
 # ============================================================
 # Установка файлов
 # ============================================================
@@ -226,7 +236,7 @@ apply_app_adapters() {
 # ============================================================
 apply_adaptation() {
     local rows name w h usable_w usable_h scale phys_w_mm phys_h_mm
-    local tmp_umbriel umbriel_changed=false
+    local tmp_umbriel umbriel_changed=false cursor_written=false
 
     command -v jq >/dev/null 2>&1 || { fail "нужен jq"; return 1; }
 
@@ -255,7 +265,8 @@ apply_adaptation() {
 
     cat >"$tmp_umbriel" <<EOF
 # Сгенерировано ~/.config/umbriel/scripts/ui-adapt.sh — не редактировать вручную.
-# Плавающие панели Noctalia, которые не помещаются на экран целиком.
+# Плавающие панели Noctalia, которые не помещаются на экран целиком,
+# и размер курсора по профилю основного экрана.
 # Пересчитать: ui-adapt.sh (старт сессии) или ui-adapt.sh --watch.
 EOF
 
@@ -263,6 +274,11 @@ EOF
         [[ -n "$name" ]] || continue
 
         screen_profile_apply "$w" "$h" "$scale" "$phys_w_mm" "$phys_h_mm"
+
+        if [[ "$cursor_written" == false ]]; then
+            umbriel_cursor "$(screen_cursor_px)" >>"$tmp_umbriel"
+            cursor_written=true
+        fi
 
         umbriel_panels "$name" "$usable_w" "$usable_h" >>"$tmp_umbriel" || true
     done <<<"$rows"
