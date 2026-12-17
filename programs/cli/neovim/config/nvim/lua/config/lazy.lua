@@ -99,11 +99,3 @@ require("lazy").setup(
         }
     }
 )
-
--- --------------------------------------------------------------------------
--- 3. Load Core Configurations
--- --------------------------------------------------------------------------
--- Load core config files after plugins are setup
-require("config.keymaps")
-require("config.autocmds")
-require("utils.dash").setup()

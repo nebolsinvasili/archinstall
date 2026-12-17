@@ -25,6 +25,3 @@ vim.g.maplocalleader = env.config.maplocalleader  -- Local leader key (e.g., Bac
 -- --------------------------------------------------------------------------
 -- Load 'lua/config/lazy.lua' which installs lazy.nvim and loads plugins.
 require("config.lazy")
-
--- FIX: all the multinode snippets not working
--- TODO: Create a dynamic snippet with multiple options to choose from in a single snippet

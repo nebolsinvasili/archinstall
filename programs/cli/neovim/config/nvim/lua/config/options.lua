@@ -52,8 +52,7 @@ opt.winblend = 0 -- Window transparency (0 = opaque, 100 = transparent)
 opt.fillchars = { eob = " " } -- Character to show at end of buffer (Hide "~")
 
 -- Statusline / Command Line
--- Logic: Use global statusline (3) if enabled in user_env, otherwise hide it (0)
-opt.laststatus = env_config.enable_statusline and 3 or 0
+opt.laststatus = 0 -- Hide the statusline (transparent setup only)
 opt.cmdheight = 0 -- Hide command line for cleaner UI (Options: 0, 1, 2)
 
 -- Indentation
@@ -69,8 +68,8 @@ opt.foldenable = false -- Disable folding on startup
 opt.foldnestmax = 10 -- Maximum nesting of folds
 
 -- Line Numbers and Columns
-opt.number = true -- Disable line numbers (Zen-like default)
-opt.relativenumber = true -- Disable relative numbers
+opt.number = true -- Show line numbers
+opt.relativenumber = true -- Show relative numbers
 opt.numberwidth = 2 -- Minimal number column width
 opt.signcolumn = "yes" -- Always show sign column (Options: "auto", "no", "yes")
 
@@ -170,28 +169,12 @@ local disabled_built_ins = {
 	"zipPlugin",
 	"tutor",
 	"rplugin",
-	-- NOTE: 'syntax' and 'ftplugin' MUST stay enabled, otherwise
-	-- after/syntax/*.vim and after/indent/*.vim (and native highlighting as
-	-- a fallback) never load.
-	-- "syntax",
-	-- "ftplugin",
 	"synmenu",
 	"optwin",
 	"compiler",
 	"bugreport",
-	-- "ftplugin", -- MUST stay enabled (see note above)
-	-- "netrw",         -- Keep netrw disabled if you use NvimTree
-	-- "netrwPlugin",
-	-- "netrwSettings",
 }
 
 for _, plugin in pairs(disabled_built_ins) do
 	g["loaded_" .. plugin] = 1
 end
-
--- ==========================================================================
--- 6. FINAL ADJUSTMENTS
--- ==========================================================================
-
--- Set a minimal statusline text for the fallback mode
--- vim.cmd([[let &statusline='%#Normal# ']])
