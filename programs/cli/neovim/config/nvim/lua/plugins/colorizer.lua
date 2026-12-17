@@ -1,6 +1,11 @@
+-- ==========================================================================
+-- COLORIZER
+-- ==========================================================================
+-- Highlights color codes (hex, RGB, names, rgb()/hsl()) inline.
 return {
 	"NvChad/nvim-colorizer.lua",
 	event = "BufReadPost",
+
 	config = function()
 		require("colorizer").setup({
 			filetypes = {
@@ -30,9 +35,5 @@ return {
 				"!popup",
 			},
 		})
-
-		vim.cmd(
-			[[autocmd ColorScheme * lua package.loaded['colorizer'] = nil; require('colorizer').setup(); require('colorizer').attach_to_buffer(0)]]
-		)
 	end,
 }
