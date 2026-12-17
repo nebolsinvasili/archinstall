@@ -96,7 +96,9 @@ return {
 				500,
 				vim.schedule_wrap(function()
 					blink_visible = not blink_visible
-					vim.cmd("redrawstatus")
+					pcall(function()
+						require("lualine").refresh({ place = { "statusline" }, force = true })
+					end)
 				end)
 			)
 		end
@@ -105,9 +107,16 @@ return {
 		vim.api.nvim_create_autocmd("RecordingLeave", {
 			callback = function()
 				stop_blink()
-				vim.cmd("redrawstatus")
+				pcall(function()
+					require("lualine").refresh({ place = { "statusline" }, force = true })
+				end)
 			end,
 		})
+
+		-- Macro keys: start recording into q, stop, and replay.
+		vim.keymap.set("n", "<leader>mr", "qq", { desc = "Начать запись макроса" })
+		vim.keymap.set("n", "<leader>mq", "q", { desc = "Остановить запись макроса" })
+		vim.keymap.set("n", "<leader>m@", "@q", { desc = "Выполнить макрос" })
 
 		local recording = function()
 			return vim.fn.reg_recording() ~= ""
