@@ -1,13 +1,15 @@
 -- ==========================================================================
 -- DATA FILES (JSON)
 -- ==========================================================================
--- Formatting and display tweaks for JSON-like files:
+-- Formatting and display tweaks for structured data files:
 --   * JSON/JSONC/JSON5 — formatting via prettier (Mason) or jq fallback.
+--   * CSV — column alignment while keeping the delimiter.
 --   * No quote concealing, so JSON keys/values stay readable.
--- CSV/TSV are handled by csvview.nvim (tabular display).
+-- CSV/TSV are displayed as a table by csvview.nvim.
 local M = {}
 
 local JSON_FILETYPES = { "json", "jsonc", "json5" }
+local CSV_FILETYPES = { "csv" }
 
 --- Find a formatter executable in PATH or in Mason's bin directory.
 ---@param name string
@@ -68,6 +70,106 @@ local function format_json(bufnr)
 	vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, vim.split(output, "\n", { plain = true }))
 end
 
+--- Parse one CSV line into fields, respecting double-quoted values.
+---@param line string
+---@param delimiter string
+---@return string[]
+local function parse_csv_line(line, delimiter)
+	local fields = {}
+	local field = {}
+	local in_quotes = false
+	local i = 1
+	while i <= #line do
+		local ch = line:sub(i, i)
+		if in_quotes then
+			if ch == '"' then
+				if line:sub(i + 1, i + 1) == '"' then
+					table.insert(field, '"')
+					i = i + 1
+				else
+					in_quotes = false
+				end
+			else
+				table.insert(field, ch)
+			end
+		elseif ch == '"' then
+			in_quotes = true
+		elseif ch == delimiter then
+			table.insert(fields, table.concat(field))
+			field = {}
+		else
+			table.insert(field, ch)
+		end
+		i = i + 1
+	end
+	table.insert(fields, table.concat(field))
+	return fields
+end
+
+--- Quote a CSV field if it contains the delimiter, quotes or line breaks.
+---@param field string
+---@param delimiter string
+---@return string
+local function escape_csv_field(field, delimiter)
+	if
+		field:find(delimiter, 1, true)
+		or field:find('"', 1, true)
+		or field:find("\n", 1, true)
+		or field:match("^%s")
+		or field:match("%s$")
+	then
+		return '"' .. field:gsub('"', '""') .. '"'
+	end
+	return field
+end
+
+--- Align CSV columns with spaces, preserving the delimiter.
+---@param bufnr integer
+local function format_csv(bufnr)
+	local delimiter = vim.b[bufnr].csv_delimiter
+	if not delimiter or delimiter == "" then
+		delimiter = ","
+	end
+
+	local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
+	local rows = {}
+	local widths = {}
+
+	for i, line in ipairs(lines) do
+		if line ~= "" then
+			local fields = parse_csv_line(line, delimiter)
+			rows[i] = fields
+			for col, field in ipairs(fields) do
+				local width = vim.fn.strdisplaywidth(field)
+				if not widths[col] or width > widths[col] then
+					widths[col] = width
+				end
+			end
+		end
+	end
+
+	local out = {}
+	for i, line in ipairs(lines) do
+		local fields = rows[i]
+		if not fields then
+			out[i] = line
+		else
+			local parts = {}
+			for col, field in ipairs(fields) do
+				local value = escape_csv_field(field, delimiter)
+				if col < #fields then
+					local pad = widths[col] - vim.fn.strdisplaywidth(value)
+					value = value .. string.rep(" ", pad)
+				end
+				table.insert(parts, value)
+			end
+			out[i] = table.concat(parts, delimiter)
+		end
+	end
+
+	vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, out)
+end
+
 function M.setup()
 	-- Disable quote concealing in the built-in JSON syntax as well.
 	vim.g.vim_json_conceal = 0
@@ -84,6 +186,15 @@ function M.setup()
 			vim.keymap.set("n", "<leader>lf", function()
 				format_json(event.buf)
 			end, { buffer = event.buf, desc = "Форматировать JSON" })
+		end,
+	})
+
+	vim.api.nvim_create_autocmd("FileType", {
+		pattern = CSV_FILETYPES,
+		callback = function(event)
+			vim.keymap.set("n", "<leader>lf", function()
+				format_csv(event.buf)
+			end, { buffer = event.buf, desc = "Выровнять CSV" })
 		end,
 	})
 
