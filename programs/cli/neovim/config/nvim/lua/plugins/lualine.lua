@@ -129,6 +129,74 @@ return {
 			return " REC"
 		end
 
+		-- LSP loading spinner (docker-style braille animation) while any LSP
+		-- client has pending progress work.
+		local lsp_spinner = { "⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏" }
+		local lsp_frame = 1
+		local lsp_timer = (vim.uv or vim.loop).new_timer()
+
+		local function lsp_loading_clients()
+			local names = {}
+			for _, client in ipairs(vim.lsp.get_clients()) do
+				local pending = client.progress and client.progress.pending
+				if pending and next(pending) ~= nil then
+					table.insert(names, client.name)
+				end
+			end
+			return names
+		end
+
+		local function refresh_lualine()
+			pcall(function()
+				require("lualine").refresh({ place = { "statusline" }, force = true })
+			end)
+		end
+
+		local function stop_lsp_spinner()
+			lsp_timer:stop()
+			lsp_frame = 1
+		end
+
+		local function start_lsp_spinner()
+			if lsp_timer:is_active() then
+				return
+			end
+			lsp_timer:start(
+				80,
+				80,
+				vim.schedule_wrap(function()
+					lsp_frame = lsp_frame % #lsp_spinner + 1
+					if #lsp_loading_clients() == 0 then
+						stop_lsp_spinner()
+					end
+					refresh_lualine()
+				end)
+			)
+		end
+
+		vim.api.nvim_create_autocmd("LspProgress", {
+			callback = function()
+				if #lsp_loading_clients() > 0 then
+					start_lsp_spinner()
+				else
+					stop_lsp_spinner()
+				end
+				refresh_lualine()
+			end,
+		})
+
+		local lsp_loading = function()
+			local names = lsp_loading_clients()
+			if #names == 0 then
+				return ""
+			end
+			return lsp_spinner[lsp_frame] .. " " .. table.concat(names, " ")
+		end
+
+		local has_lsp_loading = function()
+			return #lsp_loading_clients() > 0
+		end
+
 		require("lualine").setup({
 			options = {
 				theme = theme,
@@ -147,6 +215,7 @@ return {
 					{ tree_path, padding = { left = 1, right = 1 }, cond = is_tree },
 				},
 				lualine_x = {
+					{ lsp_loading, padding = { left = 1, right = 1 }, cond = has_lsp_loading, color = { fg = colors.blue, gui = "bold" } },
 					{ macro_fmt, padding = { left = 1, right = 1 }, cond = recording, color = { fg = colors.red, gui = "bold" } },
 					{ "filetype", padding = { left = 1, right = 1 }, cond = not_tree },
 				},
