@@ -60,9 +60,8 @@ return {
 				on_clear = function() end,
 			})
 
-			if is_transparent then
-				require("transparent").clear()
-			end
+			require("transparent").clear_prefix("BufferLine")
+			require("transparent").clear_prefix("lualine")
 		end,
 	},
 }

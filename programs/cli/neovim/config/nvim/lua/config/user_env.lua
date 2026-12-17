@@ -18,6 +18,7 @@ env.config = {
 	-- UI Preferences
 	-- ----------------------------------------------------------------------
 	transparent = true, -- Enable transparent background
+	enable_statusline = true, -- Enable Statusline (lualine)
 }
 
 return env

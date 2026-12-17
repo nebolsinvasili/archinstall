@@ -52,7 +52,8 @@ opt.winblend = 0 -- Window transparency (0 = opaque, 100 = transparent)
 opt.fillchars = { eob = " " } -- Character to show at end of buffer (Hide "~")
 
 -- Statusline / Command Line
-opt.laststatus = 0 -- Hide the statusline (transparent setup only)
+-- Logic: Use global statusline (3) if enabled in user_env, otherwise hide it (0)
+opt.laststatus = env_config.enable_statusline and 3 or 0
 opt.cmdheight = 0 -- Hide command line for cleaner UI (Options: 0, 1, 2)
 
 -- Indentation
