@@ -81,15 +81,44 @@ return {
 			return not is_tree()
 		end
 
+		local blink_visible = true
+		local blink_timer = (vim.uv or vim.loop).new_timer()
+
+		local function stop_blink()
+			blink_timer:stop()
+			blink_visible = true
+		end
+
+		local function start_blink()
+			blink_visible = true
+			blink_timer:start(
+				500,
+				500,
+				vim.schedule_wrap(function()
+					blink_visible = not blink_visible
+					vim.cmd("redrawstatus")
+				end)
+			)
+		end
+
+		vim.api.nvim_create_autocmd("RecordingEnter", { callback = start_blink })
+		vim.api.nvim_create_autocmd("RecordingLeave", {
+			callback = function()
+				stop_blink()
+				vim.cmd("redrawstatus")
+			end,
+		})
+
 		local recording = function()
 			return vim.fn.reg_recording() ~= ""
 		end
 
 		local macro_fmt = function()
-			if vim.fn.reg_recording() == "" then
-				return ""
-			end
 			return " REC"
+		end
+
+		local macro_visible = function()
+			return vim.fn.reg_recording() ~= "" and blink_visible
 		end
 
 		require("lualine").setup({
@@ -110,7 +139,7 @@ return {
 					{ tree_path, padding = { left = 1, right = 1 }, cond = is_tree },
 				},
 				lualine_x = {
-					{ macro_fmt, padding = { left = 1, right = 1 }, cond = recording, color = { fg = colors.red, gui = "bold" } },
+					{ macro_fmt, padding = { left = 1, right = 1 }, cond = macro_visible, color = { fg = colors.red, gui = "bold" } },
 					{ "filetype", padding = { left = 1, right = 1 }, cond = not_tree },
 				},
 				lualine_y = {},
