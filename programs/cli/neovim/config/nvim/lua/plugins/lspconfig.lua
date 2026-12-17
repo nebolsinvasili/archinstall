@@ -94,10 +94,124 @@ return {
 			end,
 		})
 
+		-- Lightbulb indicator: tracks whether a line has LSP code actions
+		-- (fixes) available, shown in virtual_text next to diagnostics.
+		local code_action_lines = {}
+
+		local function refresh_diagnostics(bufnr)
+			if not vim.api.nvim_buf_is_valid(bufnr) then
+				return
+			end
+			vim.diagnostic.show(nil, bufnr)
+		end
+
+		local function request_code_actions(bufnr, lnum)
+			local clients = vim.lsp.get_clients({ bufnr = bufnr, method = "textDocument/codeAction" })
+			if #clients == 0 then
+				code_action_lines[bufnr] = code_action_lines[bufnr] or {}
+				code_action_lines[bufnr][lnum] = false
+				refresh_diagnostics(bufnr)
+				return
+			end
+
+			local line = vim.api.nvim_buf_get_lines(bufnr, lnum, lnum + 1, false)[1] or ""
+			local end_col = #line
+			local lsp_diags = {}
+			for _, diagnostic in ipairs(vim.diagnostic.get(bufnr, { lnum = lnum })) do
+				if diagnostic.user_data and diagnostic.user_data.lsp then
+					table.insert(lsp_diags, diagnostic.user_data.lsp)
+				end
+			end
+
+			local pending = #clients
+			local has_action = false
+			for _, client in ipairs(clients) do
+				local params = vim.lsp.util.make_given_range_params({ lnum, 0 }, { lnum, end_col }, bufnr, client.offset_encoding)
+				params.context = { diagnostics = lsp_diags }
+				client:request("textDocument/codeAction", params, function(err, result)
+					if not err and result and #result > 0 then
+						has_action = true
+					end
+					pending = pending - 1
+					if pending == 0 then
+						vim.schedule(function()
+							code_action_lines[bufnr] = code_action_lines[bufnr] or {}
+							code_action_lines[bufnr][lnum] = has_action
+							refresh_diagnostics(bufnr)
+						end)
+					end
+				end, bufnr)
+			end
+		end
+
+		local function refresh_lightbulbs(bufnr)
+			bufnr = bufnr or vim.api.nvim_get_current_buf()
+			if not vim.api.nvim_buf_is_valid(bufnr) or vim.bo[bufnr].buftype ~= "" then
+				return
+			end
+			local diagnostics = vim.diagnostic.get(bufnr)
+			local seen = {}
+			for _, diagnostic in ipairs(diagnostics) do
+				if not seen[diagnostic.lnum] then
+					seen[diagnostic.lnum] = true
+					request_code_actions(bufnr, diagnostic.lnum)
+				end
+			end
+		end
+
+		vim.api.nvim_create_autocmd({ "DiagnosticChanged", "CursorHold", "LspAttach" }, {
+			callback = function(event)
+				refresh_lightbulbs(event.buf)
+			end,
+		})
+		vim.api.nvim_create_autocmd("BufWipeout", {
+			callback = function(event)
+				code_action_lines[event.buf] = nil
+			end,
+		})
+
+		local function has_code_action(diagnostic)
+			local lines = code_action_lines[diagnostic.bufnr]
+			return lines ~= nil and lines[diagnostic.lnum] == true
+		end
+
 		vim.diagnostic.config({
-			virtual_text = true,
+			virtual_text = {
+				prefix = function(diagnostic)
+					local icons = {
+						[vim.diagnostic.severity.ERROR] = " ",
+						[vim.diagnostic.severity.WARN] = " ",
+						[vim.diagnostic.severity.INFO] = " ",
+						[vim.diagnostic.severity.HINT] = "󰌶 ",
+					}
+					local icon = icons[diagnostic.severity] or ""
+					if has_code_action(diagnostic) then
+						return " " .. icon
+					end
+					return icon
+				end,
+			},
 			underline = true,
-			signs = true,
+			signs = {
+				text = {
+					[vim.diagnostic.severity.ERROR] = " ",
+					[vim.diagnostic.severity.WARN] = " ",
+					[vim.diagnostic.severity.INFO] = " ",
+					[vim.diagnostic.severity.HINT] = "󰌶 ",
+				},
+				texthl = {
+					[vim.diagnostic.severity.ERROR] = "DiagnosticSignError",
+					[vim.diagnostic.severity.WARN] = "DiagnosticSignWarn",
+					[vim.diagnostic.severity.INFO] = "DiagnosticSignInfo",
+					[vim.diagnostic.severity.HINT] = "DiagnosticSignHint",
+				},
+				numhl = {
+					[vim.diagnostic.severity.ERROR] = "DiagnosticLineNrError",
+					[vim.diagnostic.severity.WARN] = "DiagnosticLineNrWarn",
+					[vim.diagnostic.severity.INFO] = "DiagnosticLineNrInfo",
+					[vim.diagnostic.severity.HINT] = "DiagnosticLineNrHint",
+				},
+			},
 			update_in_insert = false,
 		})
 	end,
