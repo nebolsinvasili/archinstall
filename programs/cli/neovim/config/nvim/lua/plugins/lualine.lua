@@ -55,16 +55,16 @@ return {
 				section_separators = { left = "█", right = "█" },
 			},
 			sections = {
-				lualine_a = { { "mode", separator = { left = "█" }, padding = { left = 0, right = 1 } } },
+				lualine_a = { { "mode", separator = { left = "█" }, padding = { left = 1, right = 1 } } },
 				lualine_b = {
-					{ "branch", padding = 0 },
-					{ "diff", padding = 0 },
-					{ "diagnostics", padding = 0 },
+					{ "branch", padding = { left = 1, right = 1 } },
+					{ "diff", padding = { left = 1, right = 1 } },
+					{ "diagnostics", padding = { left = 1, right = 1 } },
 				},
-				lualine_c = { { "filename", padding = 0 } },
-				lualine_x = { { "filetype", padding = 0 } },
+				lualine_c = { { "filename", padding = { left = 1, right = 1 } } },
+				lualine_x = { { "filetype", padding = { left = 1, right = 1 } } },
 				lualine_y = {},
-				lualine_z = { { "location", separator = { right = "█" }, padding = { left = 1, right = 0 } } },
+				lualine_z = { { "location", separator = { right = "█" }, padding = { left = 1, right = 1 } } },
 			},
 			inactive_sections = {
 				lualine_a = { "filename" },
