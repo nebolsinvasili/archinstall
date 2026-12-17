@@ -86,11 +86,10 @@ return {
 		end
 
 		local macro_fmt = function()
-			local reg = vim.fn.reg_recording()
-			if reg == "" then
+			if vim.fn.reg_recording() == "" then
 				return ""
 			end
-			return "REC @" .. reg
+			return "REC"
 		end
 
 		require("lualine").setup({
@@ -111,7 +110,7 @@ return {
 					{ tree_path, padding = { left = 1, right = 1 }, cond = is_tree },
 				},
 				lualine_x = {
-					{ macro_fmt, padding = { left = 1, right = 1 }, cond = recording, color = { fg = colors.red, gui = "bold" } },
+					{ macro_fmt, padding = { left = 1, right = 1 }, cond = recording, color = { fg = colors.black, bg = colors.red, gui = "bold" } },
 					{ "filetype", padding = { left = 1, right = 1 }, cond = not_tree },
 				},
 				lualine_y = {},
