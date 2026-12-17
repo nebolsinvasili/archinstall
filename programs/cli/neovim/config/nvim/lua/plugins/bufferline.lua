@@ -50,8 +50,8 @@ return {
 					style = "icon",
 				},
 				icon_pinned = "󰐃",
-				minimum_padding = 1,
-				maximum_padding = 5,
+				minimum_padding = 0,
+				maximum_padding = 2,
 				maximum_length = 15,
 				sort_by = "insert_at_end",
 				hover = {
