@@ -33,7 +33,7 @@ main() {
 
     log_info "Install neovim..."
 
-    if pacman -Qq vim &>/dev/null; then
+    if pacman -Qq | grep -Fx vim >/dev/null; then
         log_info "Удаление конфликтующего пакета vim..."
         sudo pacman -R --noconfirm vim
     fi
