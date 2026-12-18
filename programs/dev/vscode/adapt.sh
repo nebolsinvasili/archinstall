@@ -60,7 +60,7 @@ parse_args() {
 }
 
 apply_adaptation() {
-    local zoom tmp
+    local zoom tmp target
 
     command -v jq >/dev/null 2>&1 || { screen_fail "нужен jq"; return 1; }
 
@@ -72,10 +72,17 @@ apply_adaptation() {
     zoom="$(screen_vscode_zoom)"
     tmp="$(mktemp)"
 
-    if [[ -f "$VSCODE_SETTINGS" ]] && [[ -s "$VSCODE_SETTINGS" ]]; then
+    # settings.json развёрнут через stow и является симлинком на файл в
+    # репозитории. Пишем в цель ссылки, чтобы не заменить сам симлинк.
+    target="$VSCODE_SETTINGS"
+    if [[ -L "$target" ]]; then
+        target="$(readlink -f "$target")"
+    fi
+
+    if [[ -f "$target" ]] && [[ -s "$target" ]]; then
         jq --argjson zoom "$zoom" '. + {window: ((.window // {}) + {zoomLevel: $zoom})}' \
-            "$VSCODE_SETTINGS" >"$tmp" \
-            || { screen_fail "не удалось разобрать $VSCODE_SETTINGS"; rm -f "$tmp"; return 1; }
+            "$target" >"$tmp" \
+            || { screen_fail "не удалось разобрать $target"; rm -f "$tmp"; return 1; }
     else
         jq -n --argjson zoom "$zoom" '{window: {zoomLevel: $zoom}}' >"$tmp"
     fi
@@ -87,7 +94,7 @@ apply_adaptation() {
         return 0
     fi
 
-    if screen_install_if_changed "$tmp" "$VSCODE_SETTINGS"; then
+    if screen_install_if_changed "$tmp" "$target"; then
         screen_log "Обновлён $VSCODE_SETTINGS (профиль $SCREEN_PROFILE, window.zoomLevel = $zoom)"
     else
         screen_log "Адаптация VS Code не изменилась (профиль $SCREEN_PROFILE, window.zoomLevel = $zoom)"

@@ -29,10 +29,24 @@ DEPENDENCIES_FILE="$SCRIPT_DIR/dependencies.json"
 # ============================================================
 # Раскладка конфигурации
 # ============================================================
+# --no-folding нужен, чтобы ~/.config/Code оставался реальным каталогом:
+# VS Code хранит там кэш, расширения и другие данные, которые не должны
+# попадать в репозиторий через симлинк. Существующий пользовательский
+# settings.json сохраняем в резервную копию, чтобы stow мог создать ссылку.
 deploy_config() {
-    if [[ -d "$SCRIPT_DIR/config" ]]; then
-        stow -R -v -d "$SCRIPT_DIR" -t "$HOME/.config" config
+    local target="$HOME/.config"
+    local settings_path="$target/Code/User/settings.json"
+    local backup_path
+
+    [[ -d "$SCRIPT_DIR/config" ]] || return 0
+
+    if [[ -f "$settings_path" && ! -L "$settings_path" ]]; then
+        backup_path="${settings_path}.bak.$(date +%Y%m%d_%H%M%S)"
+        mv "$settings_path" "$backup_path"
+        log_warn "Существующий settings.json сохранён: $backup_path"
     fi
+
+    stow -R --no-folding -v -d "$SCRIPT_DIR" -t "$target" config
 }
 
 # ============================================================
