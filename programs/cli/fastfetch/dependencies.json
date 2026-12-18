@@ -1,17 +1,11 @@
 {
-    "install-utils": {
+  "install-utils": {
+    "manager": "pacman",
+    "packages": ["git", "stow"]
+  },
 
-        "packages": [
-            "git",
-            "stow"
-        ]
-    },
-
-
-    "base": {
-
-        "packages": [
-            "fastfetch"
-        ]
-    }
+  "base": {
+    "manager": "pacman",
+    "packages": ["fastfetch"]
+  }
 }

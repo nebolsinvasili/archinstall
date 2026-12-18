@@ -1,20 +1,11 @@
 {
-    "install-utils": {
+  "install-utils": {
+    "manager": "pacman",
+    "packages": ["git", "stow", "curl"]
+  },
 
-        "packages": [
-            "git",
-            "stow",
-            "curl"
-        ]
-    },
-
-
-    "base": {
-
-        "manager": "yay",
-
-        "packages": [
-            "obsidian"
-        ]
-    }
+  "base": {
+    "manager": "yay",
+    "packages": ["obsidian"]
+  }
 }

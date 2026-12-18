@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# default/ssh/config.sh
+# programs/dev/ssh/config.sh
 #
 # Интерактивная генерация SSH ключей, настройка агента и линковка конфигурации.
 #

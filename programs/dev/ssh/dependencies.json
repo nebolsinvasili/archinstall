@@ -1,16 +1,11 @@
 {
   "install-utils": {
-    "packages": [
-      "git",
-      "stow",
-      "curl"
-    ]
+    "manager": "pacman",
+    "packages": ["git", "stow", "curl"]
   },
+
   "utils": {
-    "packages": [
-      "openssh",
-      "xclip",
-      "xdg-utils"
-    ]
+    "manager": "pacman",
+    "packages": ["openssh", "xclip", "xdg-utils"]
   }
 }

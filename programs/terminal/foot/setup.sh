@@ -37,6 +37,8 @@ DEPENDENCIES_FILE="$SCRIPT_DIR/dependencies.json"
 deploy_config() {
     local target="$HOME/.config/foot"
 
+    [[ -d "$SCRIPT_DIR/config" ]] || return 0
+
     if [[ -L "$target" ]]; then
         rm -f "$target"
     fi
@@ -65,13 +67,19 @@ main() {
 
     screen_args_have_dry_run "$@" && dry_run=true
 
-    log_info "Install foot..."
+    log_info "Установка foot..."
 
     "$PKG_INSTALLER_DIR/dependencies_installer.sh" \
         --file "$DEPENDENCIES_FILE" \
-        "$@" \
-        && deploy_config \
-        && adapt_ui "$dry_run"
+        "$@"
+
+    if [[ "$dry_run" == true ]]; then
+        log_info "[dry-run] Пропуск раскладки конфигурации и адаптации."
+        return 0
+    fi
+
+    deploy_config
+    adapt_ui "$dry_run"
 }
 
 # ============================================================

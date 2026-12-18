@@ -147,15 +147,21 @@ main() {
 
     screen_args_have_dry_run "$@" && dry_run=true
 
-    log_info "Install nemo..."
+    log_info "Установка Nemo..."
 
     "$PKG_INSTALLER_DIR/dependencies_installer.sh" \
         --file "$DEPENDENCIES_FILE" \
-        "$@" \
-        && adapt_ui "$dry_run" \
-        && configure_archive_apps "$dry_run" \
-        && configure_text_apps "$dry_run" \
-        && deploy_actions "$dry_run"
+        "$@"
+
+    if [[ "$dry_run" == true ]]; then
+        log_info "[dry-run] Пропуск адаптации, ассоциаций и действий Nemo."
+        return 0
+    fi
+
+    adapt_ui "$dry_run"
+    configure_archive_apps "$dry_run"
+    configure_text_apps "$dry_run"
+    deploy_actions "$dry_run"
 }
 
 # ============================================================

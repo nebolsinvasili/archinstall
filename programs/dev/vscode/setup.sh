@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #
-# default/install.sh
+# programs/dev/vscode/setup.sh
 #
-# Установка стандартного набора пакетов.
+# Установка Visual Studio Code, расширений и адаптация интерфейса под экран.
 #
 
 set -euo pipefail
@@ -100,14 +100,20 @@ main() {
 
     screen_args_have_dry_run "$@" && dry_run=true
 
-    log_info "Install Visual-Studio Code IDE..."
+    log_info "Установка Visual Studio Code..."
 
     "$PKG_INSTALLER_DIR/dependencies_installer.sh" \
         --file "$DEPENDENCIES_FILE" \
-        "$@" \
-        && deploy_config \
-        && install_extensions "$dry_run" \
-        && adapt_ui "$dry_run"
+        "$@"
+
+    if [[ "$dry_run" == true ]]; then
+        log_info "[dry-run] Пропуск раскладки конфигурации и расширений VS Code."
+        return 0
+    fi
+
+    deploy_config
+    install_extensions "$dry_run"
+    adapt_ui "$dry_run"
 }
 
 # ============================================================

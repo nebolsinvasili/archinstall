@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# default/llms/config.sh
+# programs/dev/llms/config.sh
 #
 # Настройка Ollama, opencode и Whispering: службы, скачивание моделей и конфигурация.
 # Голосовой ввод текста (Whispering): выбор и загрузка моделей распознавания речи.

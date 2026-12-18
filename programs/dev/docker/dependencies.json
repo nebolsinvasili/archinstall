@@ -1,18 +1,11 @@
 {
-    "install-utils": {
+  "install-utils": {
+    "manager": "pacman",
+    "packages": ["git", "stow"]
+  },
 
-        "packages": [
-            "git",
-            "stow"
-        ]
-    },
-
-
-    "base": {
-
-        "packages": [
-          "docker",
-          "docker-compose"
-        ]
-    }
+  "base": {
+    "manager": "pacman",
+    "packages": ["docker", "docker-compose"]
+  }
 }

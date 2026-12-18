@@ -1,20 +1,11 @@
 {
-    "install-utils": {
+  "install-utils": {
+    "manager": "pacman",
+    "packages": ["curl", "git", "stow"]
+  },
 
-        "packages": [
-            "curl",
-            "git",
-            "stow"
-        ]
-    },
-
-
-    "base": {
-
-        "manager": "yay",
-
-        "packages": [
-            "visual-studio-code-bin"
-        ]
-    }
+  "base": {
+    "manager": "yay",
+    "packages": ["visual-studio-code-bin"]
+  }
 }

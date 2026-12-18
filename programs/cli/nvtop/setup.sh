@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #
-# default/install.sh
+# programs/cli/nvtop/setup.sh
 #
-# Установка стандартного набора пакетов.
+# Установка nvtop.
 #
 
 set -euo pipefail
@@ -27,16 +27,34 @@ source "$ROOT_DIR/lib/init.sh"
 DEPENDENCIES_FILE="$SCRIPT_DIR/dependencies.json"
 
 # ============================================================
+# Раскладка конфигурации
+# ============================================================
+deploy_config() {
+    [[ -d "$SCRIPT_DIR/config" ]] || return 0
+
+    stow -R -v -d "$SCRIPT_DIR" -t "$HOME/.config" config
+}
+
+# ============================================================
 # Main
 # ============================================================
 main() {
+    local dry_run=false
 
-    log_info "Install nvtop..."
+    screen_args_have_dry_run "$@" && dry_run=true
+
+    log_info "Установка nvtop..."
 
     "$PKG_INSTALLER_DIR/dependencies_installer.sh" \
         --file "$DEPENDENCIES_FILE" \
-        "$@"\
-        && [ -d config ] && stow -R -v -t ~/.config config
+        "$@"
+
+    if [[ "$dry_run" == true ]]; then
+        log_info "[dry-run] Пропуск stow."
+        return 0
+    fi
+
+    deploy_config
 }
 
 # ============================================================

@@ -1,0 +1,11 @@
+{
+  "base": {
+    "manager": "pacman",
+    "packages": ["r"]
+  },
+
+  "renv": {
+    "manager": "yay",
+    "packages": ["r-renv"]
+  }
+}

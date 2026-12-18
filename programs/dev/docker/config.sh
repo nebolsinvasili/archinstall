@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# default/docker/config.sh
+# programs/dev/docker/config.sh
 #
 # Настройка Docker: группы, запуск службы и конфигурация.
 #

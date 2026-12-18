@@ -1,19 +1,11 @@
 {
-    "install-utils": {
+  "install-utils": {
+    "manager": "pacman",
+    "packages": ["git", "stow"]
+  },
 
-        "packages": [
-            "git",
-            "stow"
-        ]
-    },
-
-
-    "base": {
-
-        "manager": "yay",
-
-        "packages": [
-            "htop"
-        ]
-    }
+  "base": {
+    "manager": "pacman",
+    "packages": ["htop"]
+  }
 }

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #
-# default/install.sh
+# programs/cli/neovim/setup.sh
 #
-# Установка стандартного набора пакетов.
+# Установка neovim и раскладка конфигурации.
 #
 
 set -euo pipefail
@@ -27,22 +27,48 @@ source "$ROOT_DIR/lib/init.sh"
 DEPENDENCIES_FILE="$SCRIPT_DIR/dependencies.json"
 
 # ============================================================
-# Main
+# Раскладка конфигурации
 # ============================================================
-main() {
+deploy_config() {
+    [[ -d "$SCRIPT_DIR/config" ]] || return 0
 
-    log_info "Install neovim..."
+    stow -R -v -d "$SCRIPT_DIR" -t "$HOME/.config" config
+}
 
+# ============================================================
+# Удаление конфликтующего пакета vim
+# ============================================================
+remove_conflicting_vim() {
     if pacman -Qq | grep -Fx vim >/dev/null; then
         log_info "Удаление конфликтующего пакета vim..."
         sudo pacman -R --noconfirm vim
     fi
+}
 
+# ============================================================
+# Main
+# ============================================================
+main() {
+    local dry_run=false
+
+    screen_args_have_dry_run "$@" && dry_run=true
+
+    log_info "Установка neovim..."
+
+    if [[ "$dry_run" == false ]]; then
+        remove_conflicting_vim
+    fi
 
     "$PKG_INSTALLER_DIR/dependencies_installer.sh" \
         --file "$DEPENDENCIES_FILE" \
-        "$@"\
-        && [ -d config ] && stow -R -v -t ~/.config config
+        "$@"
+
+    if [[ "$dry_run" == true ]]; then
+        log_info "[dry-run] Пропуск stow."
+        return 0
+    fi
+
+    deploy_config
 }
 
 # ============================================================

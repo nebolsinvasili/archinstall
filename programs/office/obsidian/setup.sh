@@ -110,11 +110,17 @@ main() {
 
     "$PKG_INSTALLER_DIR/dependencies_installer.sh" \
         --file "$DEPENDENCIES_FILE" \
-        "$@" \
-        && clone_vault \
-        && deploy_config \
-        && ./config.sh \
-        && adapt_ui "$dry_run"
+        "$@"
+
+    if [[ "$dry_run" == true ]]; then
+        log_info "[dry-run] Пропуск хранилища, конфигурации и адаптации Obsidian."
+        return 0
+    fi
+
+    clone_vault
+    deploy_config
+    "$SCRIPT_DIR/config.sh"
+    adapt_ui "$dry_run"
 }
 
 # ============================================================

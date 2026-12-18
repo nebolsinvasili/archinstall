@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# programs/dev/langs/r/install.sh
+# programs/dev/langs/r/setup.sh
 #
 # Установка R и renv (изолированные окружения на проект).
 #
@@ -24,8 +24,22 @@ done
 
 source "$ROOT_DIR/lib/init.sh"
 
-log_info "Installing R and renv..."
-yay -S r r-renv --needed --noconfirm
+DEPENDENCIES_FILE="$SCRIPT_DIR/dependencies.json"
 
-log_info "Create a per-project environment: Rscript -e 'renv::init()'"
-log_ok "R and renv installed."
+# ============================================================
+# Main
+# ============================================================
+main() {
+    log_info "Установка R и renv..."
+
+    "$PKG_INSTALLER_DIR/dependencies_installer.sh" \
+        --file "$DEPENDENCIES_FILE" \
+        "$@"
+
+    log_info "Создайте окружение проекта: Rscript -e 'renv::init()'"
+}
+
+# ============================================================
+# Entry point
+# ============================================================
+[[ "${BASH_SOURCE[0]}" == "$0" ]] && main "$@"

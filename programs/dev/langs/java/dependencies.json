@@ -1,0 +1,11 @@
+{
+  "base": {
+    "manager": "pacman",
+    "packages": ["jdk-openjdk"]
+  },
+
+  "lsp": {
+    "manager": "yay",
+    "packages": ["jdtls"]
+  }
+}

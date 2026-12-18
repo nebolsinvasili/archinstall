@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# default/langs/c/install.sh
+# programs/dev/langs/c/setup.sh
 #
 # Установка C-тулчейна.
 #
@@ -24,6 +24,20 @@ done
 
 source "$ROOT_DIR/lib/init.sh"
 
-log_info "Installing C toolchain..."
-yay -S gcc make cmake gdb --needed --noconfirm
-log_ok "C toolchain installed."
+DEPENDENCIES_FILE="$SCRIPT_DIR/dependencies.json"
+
+# ============================================================
+# Main
+# ============================================================
+main() {
+    log_info "Установка C-тулчейна..."
+
+    "$PKG_INSTALLER_DIR/dependencies_installer.sh" \
+        --file "$DEPENDENCIES_FILE" \
+        "$@"
+}
+
+# ============================================================
+# Entry point
+# ============================================================
+[[ "${BASH_SOURCE[0]}" == "$0" ]] && main "$@"

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# default/ssh/install.sh
+# programs/dev/ssh/setup.sh
 #
 # Установка базовых утилит, SSH и инструментов развертывания.
 #
@@ -30,13 +30,22 @@ DEPENDENCIES_FILE="$SCRIPT_DIR/dependencies.json"
 # Main
 # ============================================================
 main() {
-    log_info "Installing base utilities and SSH..."
+    local dry_run=false
+
+    screen_args_have_dry_run "$@" && dry_run=true
+
+    log_info "Установка базовых утилит и SSH..."
 
     "$PKG_INSTALLER_DIR/dependencies_installer.sh" \
         --file "$DEPENDENCIES_FILE" \
-        "$@" \
-        && ./config.sh \
-        && [ -d config ] && stow -R -v -t $HOME config
+        "$@"
+
+    if [[ "$dry_run" == true ]]; then
+        log_info "[dry-run] Пропуск настройки SSH и stow."
+        return 0
+    fi
+
+    "$SCRIPT_DIR/config.sh"
 }
 
 # ============================================================

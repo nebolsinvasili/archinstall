@@ -1,0 +1,29 @@
+{
+  "install-utils": {
+    "manager": "pacman",
+    "packages": ["git", "stow"]
+  },
+
+  "base": {
+    "manager": "pacman",
+    "packages": [
+      "texlive-binextra",
+      "texlive-latexextra",
+      "texlive-formatsextra",
+      "texlive-bibtexextra",
+      "texlive-fontsextra",
+      "biber",
+      "texstudio"
+    ]
+  },
+
+  "xetex": {
+    "manager": "pacman",
+    "packages": ["texlive-xetex"]
+  },
+
+  "lang": {
+    "manager": "yay",
+    "packages": ["texlive-lang"]
+  }
+}

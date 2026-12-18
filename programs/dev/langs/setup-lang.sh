@@ -1,5 +1,9 @@
-#!/usr/bin/env sh
+#!/usr/bin/env bash
 
-for d in */; do 
-  [ -f "$d/install.sh" ] && (cd "$d" && chmod +x install.sh && ./install.sh); 
+set -euo pipefail
+
+for d in */; do
+    if [[ -f "${d}setup.sh" ]]; then
+        (cd "$d" && chmod +x setup.sh && ./setup.sh)
+    fi
 done

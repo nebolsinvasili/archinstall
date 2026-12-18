@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #
-# default/langs/java/install.sh
+# programs/dev/langs/golang/setup.sh
 #
-# Установка OpenJDK.
+# Установка Go.
 #
 
 set -euo pipefail
@@ -24,6 +24,20 @@ done
 
 source "$ROOT_DIR/lib/init.sh"
 
-log_info "Installing OpenJDK..."
-yay -S jdk-openjdk --needed --noconfirm
-log_ok "OpenJDK installed."
+DEPENDENCIES_FILE="$SCRIPT_DIR/dependencies.json"
+
+# ============================================================
+# Main
+# ============================================================
+main() {
+    log_info "Установка Go..."
+
+    "$PKG_INSTALLER_DIR/dependencies_installer.sh" \
+        --file "$DEPENDENCIES_FILE" \
+        "$@"
+}
+
+# ============================================================
+# Entry point
+# ============================================================
+[[ "${BASH_SOURCE[0]}" == "$0" ]] && main "$@"

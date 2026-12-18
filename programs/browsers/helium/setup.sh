@@ -47,12 +47,18 @@ main() {
 
     screen_args_have_dry_run "$@" && dry_run=true
 
-    log_info "Install Helium browser..."
+    log_info "Установка браузера Helium..."
 
     "$PKG_INSTALLER_DIR/dependencies_installer.sh" \
         --file "$DEPENDENCIES_FILE" \
-        "$@" \
-        && adapt_ui "$dry_run"
+        "$@"
+
+    if [[ "$dry_run" == true ]]; then
+        log_info "[dry-run] Пропуск адаптации интерфейса."
+        return 0
+    fi
+
+    adapt_ui "$dry_run"
 }
 
 # ============================================================

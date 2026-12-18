@@ -1,0 +1,6 @@
+{
+  "base": {
+    "manager": "pacman",
+    "packages": ["rustup"]
+  }
+}

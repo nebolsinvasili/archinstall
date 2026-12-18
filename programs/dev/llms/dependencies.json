@@ -1,38 +1,21 @@
 {
-    "install-utils": {
+  "install-utils": {
+    "manager": "pacman",
+    "packages": ["curl", "git", "stow"]
+  },
 
-        "packages": [
-            "curl",
-            "git",
-            "stow"
-        ]
-    },
+  "base": {
+    "manager": "pacman",
+    "packages": ["ollama", "ollama-cuda", "opencode"]
+  },
 
+  "stt": {
+    "manager": "yay",
+    "packages": ["whispering-bin"]
+  },
 
-    "base": {
-
-        "packages": [
-            "ollama",
-            "ollama-cuda",
-            "opencode"
-        ]
-    },
-
-
-    "stt": {
-
-        "manager": "yay",
-
-        "packages": [
-            "whispering-bin"
-        ]
-    },
-
-
-    "stt-utils": {
-
-        "packages": [
-            "vulkan-icd-loader"
-        ]
-    }
+  "stt-utils": {
+    "manager": "pacman",
+    "packages": ["vulkan-icd-loader"]
+  }
 }
