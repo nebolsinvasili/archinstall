@@ -50,6 +50,36 @@ deploy_config() {
 }
 
 # ============================================================
+# Установка расширений VS Code
+# ============================================================
+install_extensions() {
+    local dry_run="$1"
+    local extensions_file="$SCRIPT_DIR/extensions.txt"
+    local extension
+
+    [[ -f "$extensions_file" ]] || return 0
+
+    if ! command -v code >/dev/null 2>&1; then
+        log_error "Не найдена команда code — расширения VS Code не установлены."
+        return 1
+    fi
+
+    while IFS= read -r extension || [[ -n "$extension" ]]; do
+        extension="${extension%%#*}"
+        extension="${extension//[[:space:]]/}"
+        [[ -n "$extension" ]] || continue
+
+        if [[ "$dry_run" == true ]]; then
+            log_info "[dry-run] code --install-extension $extension"
+            continue
+        fi
+
+        code --install-extension "$extension" >/dev/null \
+            || { log_error "Не удалось установить расширение VS Code: $extension"; return 1; }
+    done < "$extensions_file"
+}
+
+# ============================================================
 # Адаптация интерфейса VS Code под разрешение экрана
 # ============================================================
 adapt_ui() {
@@ -76,6 +106,7 @@ main() {
         --file "$DEPENDENCIES_FILE" \
         "$@" \
         && deploy_config \
+        && install_extensions "$dry_run" \
         && adapt_ui "$dry_run"
 }
 
