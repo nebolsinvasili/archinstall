@@ -2,8 +2,7 @@
 #
 # configs/WMs/umbriel/setup-greeter.sh
 #
-# Замена XFCE/LightDM на greetd + noctalia-greeter (Wayland-вход) и
-# очистка пользовательских следов XFCE.
+# Настройка входа в систему: greetd + noctalia-greeter (Wayland-вход).
 #
 # Скрипт идемпотентен: повторный запуск ничего не ломает.
 #
@@ -34,12 +33,6 @@ done
 
 source "$ROOT_DIR/lib/init.sh"
 
-# Скрипт запускается через sudo: пользовательские конфиги XFCE нужно чистить
-# в домашнем каталоге реального пользователя, а не root.
-REAL_USER="${SUDO_USER:-$USER}"
-REAL_HOME="$(getent passwd "$REAL_USER" | cut -d: -f6)"
-[[ -n "$REAL_HOME" ]] || REAL_HOME="$HOME"
-
 GREETER_CONFIG_TEMPLATE="$SCRIPT_DIR/greeter-config.toml"
 GREETER_CONFIG_TARGET="/etc/greetd/config.toml"
 GREETER_STATE_CONFIG="/var/lib/noctalia-greeter/greeter.toml"
@@ -47,110 +40,11 @@ GREETER_CURSOR_THEME="macOS"
 GREETER_CURSOR_SIZE=24
 GREETER_CURSOR_PATH="/usr/share/icons"
 
-# Пакеты XFCE/LightDM и связанные приложения. libxfce* удаляются вместе с
-# зависимостями; polkit-gnome/upower/accountsservice защищены как явные.
-XFCE_PACKAGE_PATTERN='^(exo|garcon|libxfce|mousepad|parole|ristretto|thunar|tumbler|xfce|xfconf|xfdesktop|xfwm|lightdm|xfburn)'
-PROTECTED_PACKAGES=(polkit-gnome upower accountsservice)
-
-# Пользовательские конфиги и кэш XFCE.
-USER_XFCE_PATHS=(
-    "$REAL_HOME/.config/xfce4"
-    "$REAL_HOME/.config/Thunar"
-    "$REAL_HOME/.config/Mousepad"
-    "$REAL_HOME/.config/ristretto"
-    "$REAL_HOME/.local/share/ristretto"
-    "$REAL_HOME/.cache/sessions"
-)
-
 require_root() {
     if [[ "$(id -u)" -ne 0 ]]; then
         log_error "Нужны права root: sudo $0"
         exit 1
     fi
-}
-
-# Защищает нужные системе пакеты от удаления вместе с зависимостями XFCE.
-protect_packages() {
-    local package
-
-    for package in "${PROTECTED_PACKAGES[@]}"; do
-        if pacman -Q "$package" >/dev/null 2>&1; then
-            pacman -D --asexplicit "$package" >/dev/null \
-                || log_warn "Не удалось пометить $package как явно установленный."
-        fi
-    done
-}
-
-remove_xfce_packages() {
-    local packages=()
-
-    mapfile -t packages < <(pacman -Qq | grep -E "$XFCE_PACKAGE_PATTERN" || true)
-
-    if (( ${#packages[@]} == 0 )); then
-        log_info "Пакеты XFCE/LightDM не установлены — удаление не требуется."
-        return 0
-    fi
-
-    log_info "Удаление пакетов XFCE/LightDM: ${#packages[@]} шт."
-    protect_packages
-    pacman -Rns --noconfirm "${packages[@]}"
-    log_info "Пакеты XFCE/LightDM удалены."
-}
-
-# Убирает ассоциации удалённых XFCE-приложений из mimeapps.list.
-clean_mimeapps() {
-    local mimeapps="$REAL_HOME/.config/mimeapps.list"
-
-    [[ -f "$mimeapps" ]] || return 0
-
-    if ! grep -qE 'xfce4-web-browser\.desktop|org\.xfce\.mousepad\.desktop' "$mimeapps"; then
-        return 0
-    fi
-
-    if ! command_exists python3; then
-        log_warn "python3 не найден — очистите $mimeapps от XFCE вручную."
-        return 0
-    fi
-
-    python3 - "$mimeapps" <<'PY'
-import sys
-from pathlib import Path
-
-path = Path(sys.argv[1])
-lines = path.read_text(encoding="utf-8").splitlines()
-removed = ("xfce4-web-browser.desktop", "org.xfce.mousepad.desktop")
-result = []
-
-for line in lines:
-    if "=" not in line or line.startswith("["):
-        result.append(line)
-        continue
-    key, value = line.split("=", 1)
-    items = [item for item in value.split(";") if item]
-    filtered = [item for item in items if item not in removed]
-    if filtered == items:
-        result.append(line)
-        continue
-    if not filtered and key == "text/plain":
-        # text/plain после удаления mousepad открываем в Neovim.
-        filtered = ["org.neovim.nvim.desktop"]
-    result.append(f"{key}={';'.join(filtered)}{';' if filtered else ''}")
-
-path.write_text("\n".join(result) + "\n", encoding="utf-8")
-PY
-
-    log_info "Ассоциации XFCE удалены из $mimeapps."
-}
-
-remove_user_xfce_configs() {
-    local path
-
-    for path in "${USER_XFCE_PATHS[@]}"; do
-        if [[ -e "$path" ]]; then
-            rm -rf -- "$path"
-            log_info "Удалён пользовательский каталог XFCE: $path"
-        fi
-    done
 }
 
 install_greeter_config() {
@@ -287,11 +181,8 @@ switch_display_manager() {
 main() {
     require_root
 
-    log_info "Настройка входа: greetd + noctalia-greeter, удаление XFCE/LightDM..."
+    log_info "Настройка входа: greetd + noctalia-greeter..."
 
-    remove_xfce_packages
-    remove_user_xfce_configs
-    clean_mimeapps
     install_greeter_config
     initialize_greeter_state
     configure_greeter_cursor

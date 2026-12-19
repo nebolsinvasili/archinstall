@@ -188,7 +188,7 @@ run_manual_installation() {
             setup_tty_autostart "/mnt" "$MANUAL_USERNAME"
         fi
 
-        install_display_manager "/mnt" "$MANUAL_DISPLAY_MANAGER" "$MANUAL_DESKTOP_LIST"
+        install_display_manager "/mnt" "$MANUAL_DISPLAY_MANAGER" "$MANUAL_DESKTOP_LIST" "$MANUAL_USERNAME"
     fi
 
     if [ -n "$EXTRA_PACKAGES" ]; then
@@ -539,7 +539,7 @@ run_installation() {
             setup_tty_autostart "/mnt" "$USERNAME"
         fi
 
-        install_display_manager "/mnt" "$DISPLAY_MANAGER" "$DESKTOP_LIST"
+        install_display_manager "/mnt" "$DISPLAY_MANAGER" "$DESKTOP_LIST" "$USERNAME"
     fi
 
     echo ""

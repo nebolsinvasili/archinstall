@@ -22,6 +22,19 @@ declare -A PARTITION_ENCRYPTION
 declare -A PARTITION_MOUNT
 EXTRA_PACKAGES=""
 
+# Корень репозитория (каталог с маркером pkg-installer) нужен для копирования
+# конфигураций Umbriel и адаптеров в целевую систему.
+PROJECT_ROOT="${PROJECT_ROOT:-}"
+if [ -z "$PROJECT_ROOT" ] && [ -n "${SCRIPT_DIR:-}" ]; then
+    PROJECT_ROOT="$SCRIPT_DIR"
+    while [ ! -d "$PROJECT_ROOT/pkg-installer" ] && [ "$PROJECT_ROOT" != "/" ]; do
+        PROJECT_ROOT="$(dirname "$PROJECT_ROOT")"
+    done
+    if [ ! -d "$PROJECT_ROOT/pkg-installer" ]; then
+        PROJECT_ROOT=""
+    fi
+fi
+
 # ============================================================
 # Общие функции
 # ============================================================

@@ -49,6 +49,7 @@ desktop_profile() {
         25) echo "dwm (WM, Xorg)|dwm dmenu alacritty picom nitrogen feh network-manager-applet volumeicon xss-lock polkit-gnome ttf-dejavu ttf-droid ttf-font-awesome|xs:dwm" ;;
         26) echo "Awesome (WM, Xorg)|awesome ttf-dejavu|x" ;;
         27) echo "Enlightenment (WM, Xorg)|enlightenment terminus-font|x" ;;
+        28) echo "Umbriel (WM, Wayland)|umbriel|w" ;;
         *)  echo "" ;;
     esac
 }
@@ -211,7 +212,8 @@ select_desktops() {
         "24" "bspwm (WM, Xorg)" \
         "25" "dwm (WM, Xorg)" \
         "26" "Awesome (WM, Xorg)" \
-        "27" "Enlightenment (WM, Xorg)"
+        "27" "Enlightenment (WM, Xorg)" \
+        "28" "Umbriel (WM, Wayland)"
 
     local dlg_w
     dlg_w=$(dialog_width)
@@ -236,6 +238,7 @@ display_manager_name() {
         "2") echo "SDDM" ;;
         "3") echo "GDM" ;;
         "4") echo "LightDM" ;;
+        "5") echo "greetd (noctalia-greeter)" ;;
         "0") echo "Не устанавливать" ;;
         *) echo "Не выбран" ;;
     esac
@@ -244,11 +247,12 @@ display_manager_name() {
 # Функция для выбора диспетчера входа (автоустановка)
 select_display_manager_auto() {
     CHOICE=$(whiptail --title "Выбор диспетчера входа" \
-                      --menu "Выберите менеджер входа в систему:\n\nLy - терминальный, самый быстрый (по умолчанию)" 17 70 5 \
+                      --menu "Выберите менеджер входа в систему:\n\nLy - терминальный, самый быстрый (по умолчанию)" 18 70 6 \
                       "1" "Ly (терминальный, по умолчанию)" \
                       "2" "SDDM (KDE Plasma)" \
                       "3" "GDM (GNOME)" \
                       "4" "LightDM (XFCE, Cinnamon, MATE)" \
+                      "5" "greetd (noctalia-greeter, для Umbriel)" \
                       "0" "Не устанавливать" \
                       --default-item "1" \
                       3>&1 1>&2 2>&3 \
@@ -273,6 +277,17 @@ desktop_list_has_gnome() {
     for tag in $1; do
         case "$tag" in
             3|4|16|17) return 0 ;;
+        esac
+    done
+    return 1
+}
+
+# Функция для проверки наличия в списке Umbriel
+desktop_list_has_umbriel() {
+    local tag
+    for tag in $1; do
+        case "$tag" in
+            28) return 0 ;;
         esac
     done
     return 1
@@ -408,12 +423,14 @@ install_desktop_group() {
         packages="$packages firefox"
     fi
 
-    if [ -z "$packages" ]; then
-        return 0
+    if [ -n "$packages" ]; then
+        echo "  → Установка пакетов..."
+        arch-chroot "$target" pacman -S --noconfirm $packages
     fi
 
-    echo "  → Установка пакетов..."
-    arch-chroot "$target" pacman -S --noconfirm $packages
+    if desktop_list_has_umbriel "$list"; then
+        install_umbriel "$target" "$user" || echo -e "\033[1;31m  ✗ Установка Umbriel не завершена\033[0m"
+    fi
 }
 
 # Функция для установки диспетчера входа
@@ -421,9 +438,14 @@ install_display_manager() {
     local target=$1
     local dm=$2
     local desktops=$3
+    local user=$4
 
     if [ "$dm" != "3" ] && desktop_list_has_gnome "$desktops"; then
         echo -e "\033[1;33m  ! Для GNOME рекомендуется GDM, с другими менеджерами входа часть функций может не работать\033[0m"
+    fi
+
+    if desktop_list_has_umbriel "$desktops" && [ "$dm" != "5" ]; then
+        echo -e "\033[1;33m  ! Для Umbriel рекомендуется диспетчер входа greetd (noctalia-greeter)\033[0m"
     fi
 
     case "$dm" in
@@ -447,6 +469,15 @@ install_display_manager() {
             echo "  → Установка диспетчера входа LightDM..."
             arch-chroot "$target" pacman -S --noconfirm lightdm lightdm-gtk-greeter
             arch-chroot "$target" systemctl enable lightdm.service
+            ;;
+        "5")
+            if desktop_list_has_umbriel "$desktops"; then
+                echo "  → Установка диспетчера входа greetd..."
+                install_umbriel_greeter "$target" "$user" \
+                    || echo -e "\033[1;33m  ! Настройка greetd не завершена\033[0m"
+            else
+                echo -e "\033[1;33m  ! greetd настраивается вместе с Umbriel — пропуск\033[0m"
+            fi
             ;;
         *)
             echo "  → Диспетчер входа не устанавливается"

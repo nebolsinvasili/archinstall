@@ -233,6 +233,13 @@ show_settings_menu() {
                         NEW_DESKTOP=$(select_desktops "$DESKTOP_LIST")
                         if [ $? -eq 0 ]; then
                             DESKTOP_LIST="$NEW_DESKTOP"
+                            if desktop_list_has_umbriel "$DESKTOP_LIST"; then
+                                if [ "$DISPLAY_MANAGER" = "1" ]; then
+                                    DISPLAY_MANAGER="5"
+                                fi
+                            elif [ "$DISPLAY_MANAGER" = "5" ]; then
+                                DISPLAY_MANAGER="1"
+                            fi
                         fi
                         ;;
                     7)
@@ -430,6 +437,13 @@ show_manual_menu() {
                         NEW_DESKTOP=$(select_desktops "$MANUAL_DESKTOP_LIST")
                         if [ $? -eq 0 ]; then
                             MANUAL_DESKTOP_LIST="$NEW_DESKTOP"
+                            if desktop_list_has_umbriel "$MANUAL_DESKTOP_LIST"; then
+                                if [ "$MANUAL_DISPLAY_MANAGER" = "1" ]; then
+                                    MANUAL_DISPLAY_MANAGER="5"
+                                fi
+                            elif [ "$MANUAL_DISPLAY_MANAGER" = "5" ]; then
+                                MANUAL_DISPLAY_MANAGER="1"
+                            fi
                         fi
                         ;;
                     11)
