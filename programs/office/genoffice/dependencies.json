@@ -1,0 +1,11 @@
+{
+  "install-utils": {
+    "manager": "pacman",
+    "packages": ["git", "stow"]
+  },
+
+  "base": {
+    "manager": "yay",
+    "packages": ["genoffice-bin"]
+  }
+}
