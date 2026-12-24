@@ -23,6 +23,18 @@ install_pacman() {
     (($# == 0)) && return 0
 
     local -a cmd
+    local -a missing=()
+    local package
+
+    # Уже установленные пакеты не передаём в pacman: -S обновил бы их
+    # в обход остальной системы (partial upgrade) и мог сломать зависимости.
+    for package in "$@"; do
+        if ! pacman -Q "$package" &>/dev/null; then
+            missing+=("$package")
+        fi
+    done
+
+    ((${#missing[@]} == 0)) && return 0
 
     if [ "$(id -u)" -eq 0 ]; then
         cmd=(pacman)
@@ -35,5 +47,5 @@ install_pacman() {
         return 1
     fi
 
-    "${cmd[@]}" -S --needed --noconfirm "$@"
+    "${cmd[@]}" -S --needed --noconfirm "${missing[@]}"
 }
