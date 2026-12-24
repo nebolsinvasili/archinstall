@@ -7,3 +7,6 @@ cache/
 programs/dev/langs/*/test/target/
 programs/cli/ranger/config/ranger/plugins/
 programs/cli/tmux/config/tmux/plugins/
+
+# Local environment
+.env
