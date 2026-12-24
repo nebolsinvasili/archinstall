@@ -21,6 +21,7 @@
     "clip": {
 
         "packages": [
+            "wl-clipboard",
             "xclip"
         ]
     },
